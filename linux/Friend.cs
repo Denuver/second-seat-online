@@ -35,14 +35,15 @@ partial class Connect
             Say("Распаковываю Moonlight", false); var file = Path.Combine(folder, Package.Moonlight.Main); File.SetUnixFileMode(file, (UnixFileMode)Convert.ToInt32("755", 8));
             using (var p = Process.Start(new ProcessStartInfo(file, "--appimage-extract") { WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true })) { p.StandardOutput.ReadToEnd(); p.WaitForExit(); if (p.ExitCode != 0 || !File.Exists(Moonlight)) throw new Refused("Moonlight не распаковался. Хватает ли места на диске?"); }
         }
-        var none = Missing(Path.Combine(folder, "squashfs-root", "usr", "bin", "moonlight")); if (none != "") throw new Refused("Moonlight не запустится: в системе нет " + none + ". Установите недостающее из пакетов вашего дистрибутива и попробуйте ещё раз.");
         var here = Path.Combine(folder, "portable.dat"); if (!File.Exists(here)) File.WriteAllText(here, ""); // its settings stay in this folder and do not mix with another Moonlight on this PC
+        var good = Path.Combine(folder, "starts.txt"); if (File.Exists(good)) return; var none = Missing(); if (none != "") throw new Refused("Moonlight не запустится: в системе нет " + none + ". Установите недостающее из пакетов вашего дистрибутива и попробуйте ещё раз."); File.WriteAllText(good, "");
     }
 
-    // The archive leaves out what every desktop has. Where something of it is missing all the same, Moonlight would just not appear.
-    static string Missing(string program)
+    // The archive leaves out what every desktop has. Where something of it is missing all the same, Moonlight would just not appear. Only a start tells for sure:
+    // a list of what it is linked with also names things it can do without.
+    static string Missing()
     {
-        try { using (var p = Process.Start(new ProcessStartInfo("ldd") { ArgumentList = { program }, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })) { var all = p.StandardOutput.ReadToEnd(); p.WaitForExit(); return string.Join(", ", Regex.Matches(all, @"^\s*(\S+) => not found", RegexOptions.Multiline).Select(m => m.Groups[1].Value).Distinct()); } } catch (System.ComponentModel.Win32Exception) { return ""; }
+        using (var p = Process.Start(new ProcessStartInfo(Moonlight, "--version") { WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })) { p.OutputDataReceived += (s, e) => { }; p.BeginOutputReadLine(); var all = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(15000)) { p.Kill(true); return ""; } return Regex.Match(all.Result, @"error while loading shared libraries: ([^:\s]+):").Groups[1].Value; }
     }
 
     public string RoadText { get { return !Mullvad.Here ? null : Chosen == "yes" ? "Игра идёт мимо Mullvad. Изменить" : "Игра идёт через Mullvad. Изменить"; } }

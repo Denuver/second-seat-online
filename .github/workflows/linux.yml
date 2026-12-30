@@ -41,16 +41,17 @@ jobs:
     steps:
       - name: What a desktop has anyway
         run: |
-          if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ca-certificates openssl tar gzip libgtk-3-0 libasound2-data libegl1 libgl1 libopengl0 libx11-xcb1 && { apt-get install -y -q libasound2t64 || apt-get install -y -q libasound2; }
-          elif command -v dnf; then dnf install -y -q ca-certificates openssl-libs tar gzip gtk3 alsa-lib mesa-libEGL mesa-libGL libglvnd-opengl libX11-xcb
-          elif command -v pacman; then pacman -Syu --noconfirm --needed ca-certificates openssl tar gzip gtk3 alsa-lib mesa libglvnd
-          else zypper -n install ca-certificates-mozilla libopenssl3 tar gzip libgtk-3-0 libasound2 Mesa-libEGL1 Mesa-libGL1 libglvnd libX11-xcb1; fi
+          if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ca-certificates openssl tar gzip libgtk-3-0 libasound2-data libegl1 libgl1 libopengl0 libx11-xcb1 xvfb && { apt-get install -y -q libasound2t64 || apt-get install -y -q libasound2; }
+          elif command -v dnf; then dnf install -y -q ca-certificates openssl-libs tar gzip gtk3 alsa-lib mesa-libEGL mesa-libGL libglvnd-opengl libX11-xcb xorg-x11-server-Xvfb
+          elif command -v pacman; then pacman -Syu --noconfirm --needed ca-certificates openssl tar gzip gtk3 alsa-lib mesa libglvnd xorg-server-xvfb
+          else zypper -n install ca-certificates-mozilla libopenssl3 tar gzip libgtk-3-0 libasound2 Mesa-libEGL1 Mesa-libGL1 libglvnd libX11-xcb1 xorg-x11-server-Xvfb; fi
       - uses: actions/download-artifact@v8
         with:
           name: linux
       - run: |
           for f in *.tar.gz; do tar xzf $f; done; ./second-seat-connect/second-seat-connect --version && ./second-seat-host/second-seat-host --version
           mkdir person && HOME=$PWD/person ./second-seat-connect/second-seat-connect --menu && HOME=$PWD/person ./second-seat-host/second-seat-host --menu && cat person/.local/share/applications/*.desktop && ls -ld person/.local/share/SecondSeat && test ! -e SecondSeat
+          Xvfb :9 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 2; export REAL_DISPLAY=:9
           ./test/second-seat-test second-seat-connect/second-seat-connect --moonlight
           ./test/second-seat-test --host second-seat-host/second-seat-host second-seat-connect/second-seat-connect
   host:
