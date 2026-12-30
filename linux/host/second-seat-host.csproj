@@ -1,0 +1,14 @@
+<!-- The host for Linux: a friend plays on this PC from their own computer. The door, the line and the page server are the same code as elsewhere;
+     the friend's desktop comes from Wolf, github.com/games-on-whales/wolf, which runs in Docker. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-host</AssemblyName><Version>0.9.1</Version><Product>Second seat</Product><Company>second-seat contributors</Company>
+    <Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultItems>false</EnableDefaultItems><InvariantGlobalization>true</InvariantGlobalization><PredefinedCulturesOnly>false</PredefinedCulturesOnly><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);SYSLIB0057;CS0649</NoWarn><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''"><SelfContained>true</SelfContained><PublishSingleFile>true</PublishSingleFile><PublishTrimmed>true</PublishTrimmed><EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><DebugType>none</DebugType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;../Web.cs;../Launch.cs;../../src/Handshake.cs;../../src/Line.cs;../../src/Ways.cs;../../src/SeatGate.cs;../../src/Lang.cs" />
+    <EmbeddedResource Include="panel.html" LogicalName="panel.html" /><EmbeddedResource Include="../../src/lang/en.txt" LogicalName="en.txt" /><EmbeddedResource Include="../../src/lang/ru.txt" LogicalName="ru.txt" />
+  </ItemGroup>
+</Project>

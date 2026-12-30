@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Second seat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2336d399' d='M14 15h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V19a4 4 0 0 1 4-4zM26 43h12v5H26zM20 48h24v4H20z'/%3E%3C/svg%3E">
+<style nonce="NONCE">
+:root{--bg:#0e1217;--card:#161c24;--raised:#1f2731;--over:#2a3441;--line:#27313d;--text:#eaf0f6;--muted:#93a2b2;--accent:#36d399;--accent-over:#5be3b1;--on:#05241a;--danger:#ff8089;--warn:#f6c453}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:26px 18px;background:radial-gradient(120% 90% at 75% 10%,#16303a 0,#101820 45%,#0b0f14 100%) fixed;color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",Cantarell,"Noto Sans",Ubuntu,"DejaVu Sans",sans-serif}
+main{max-width:1020px;margin:0 auto}p,h1,h2{margin:0}.note{color:var(--muted);font-size:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 14px 44px #0006}
+.top{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.top>div:nth-of-type(1){flex:1 1 240px;min-width:0}
+.state{display:flex;align-items:center;gap:11px;font-size:25px;font-weight:600;line-height:1.25}.state i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--muted)}i.good{background:var(--accent)}i.wait{background:var(--warn)}i.bad{background:var(--danger)}
+#about{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
+.columns{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;margin-top:18px;align-items:start}.columns>div{display:grid;gap:18px}@media(max-width:800px){.columns{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:17px;font-weight:600}h2+.note{margin-top:3px}h3{font-size:14px;font-weight:600;margin:20px 0 8px}
+button,select,input{font:inherit;color:var(--text)}
+button{background:var(--raised);border:1px solid var(--over);border-radius:8px;padding:7px 14px;cursor:pointer}button:hover{background:var(--over)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{padding:12px 24px;font-size:16px;font-weight:600;color:var(--on);background:var(--accent);border-color:var(--accent);border-radius:10px}.main:hover{background:var(--accent-over)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.small{font-size:13px;padding:5px 11px}
+.pick{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:2px}.pick button{border:0;background:none;color:var(--muted);padding:5px 12px;border-radius:7px;font-size:14px}.pick button[aria-pressed=true]{background:var(--over);color:var(--text)}.pick button:disabled{opacity:1}.pick button:disabled:not([aria-pressed=true]){opacity:.4}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.id{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-top:14px}.mono{font:21px "Cascadia Mono","JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;letter-spacing:.02em;user-select:all;overflow-wrap:anywhere}
+#warning{margin-top:18px;padding:12px 16px;border:1px solid #5a4720;background:#2b2416;color:var(--warn);border-radius:12px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;margin-top:10px;font-size:14px}.rail{height:6px;border-radius:3px;background:var(--raised);overflow:hidden}.rail i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .4s}
+.game{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.game:first-child{border:0}.game div{flex:1;min-width:0}.game b{font-weight:600}.game p{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.game .wrong{color:var(--danger)}#games{margin-top:10px}
+.check{display:flex;gap:10px;margin-top:20px;cursor:pointer}.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}.foot p{flex:1 1 280px}
+dialog{width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 40px);background:var(--bg);color:var(--text);border:1px solid var(--over);border-radius:14px;padding:24px 26px}dialog::backdrop{background:#000a}
+#path{margin:4px 0 12px;font-size:13px;overflow-wrap:anywhere}#list{height:min(340px,48vh);overflow:auto;border:1px solid var(--line);border-radius:9px;padding:4px}#list button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere}#list button:hover{background:var(--raised)}#list .file{color:var(--accent);font-weight:600}
+label.field{display:block;margin:16px 0 6px;font-size:14px}input[type=text],select{width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid var(--over);background:var(--bg)}
+#wrong{color:var(--danger);margin-top:12px;font-size:14px}dialog .main{padding:9px 20px;font-size:14px}
+</style>
+</head>
+<body>
+<main id="all">
+  <section class="card top"><svg width="80" height="44" viewBox="0 0 60 33" aria-hidden="true"><path fill="#2a3441" d="M3 1h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3zM10 20h8v4h-8zM6 24h16v3H6z"/><path fill="#36d399" d="M35 1h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H35a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3zM42 20h8v4h-8zM38 24h16v3H38z"/><path fill="#05241a" d="M43 6l8 4.5-8 4.5z"/></svg>
+    <div><h1 class="state" role="status"><i id="dot"></i><span id="state"></span></h1><p class="note" id="about"></p></div>
+    <button type="button" id="go" class="main"></button>
+    <div class="pick" role="group" aria-label="Language"><button type="button" data-to="en">EN</button><button type="button" data-to="ru">RU</button></div>
+  </section>
+  <p id="warning" role="alert" hidden></p>
+  <div class="columns">
+    <div>
+      <section class="card"><h2 data-label="0"></h2><p class="note" data-label="1"></p><div id="ids"></div>
+        <div class="id"><div><p class="note" data-label="2"></p><span class="mono" id="password"></span></div></div>
+        <div class="row"><button type="button" id="copy" data-label="3"></button><button type="button" id="fresh" data-label="4"></button></div></section>
+      <section class="card"><h2 data-label="5"></h2><p class="note" id="nobody" data-label="6"></p>
+        <div id="somebody"><p class="note" id="guest"></p>
+          <div class="bar"><span data-label="7"></span><div class="rail"><i id="cpu"></i></div><span id="cpu-text"></span></div><div class="bar"><span data-label="8"></span><span></span><span id="memory"></span></div>
+          <div class="row"><button type="button" id="pause"></button><button type="button" id="end" data-label="9"></button><button type="button" id="kick" data-label="10"></button></div></div></section>
+    </div>
+    <div>
+      <section class="card"><h2 data-label="15"></h2><div class="pick row" id="kind" role="group"><button type="button" data-kind="desktop" data-label="16"></button><button type="button" data-kind="steam" data-label="17"></button></div><p class="note row" id="steam" data-label="18"></p>
+        <div id="given"><h3 data-label="11"></h3><p class="note" data-label="12"></p><div id="games"></div><p class="note row" id="none" data-label="13"></p><div class="row"><button type="button" id="add" data-label="14"></button></div></div></section>
+      <section class="card"><h2 data-label="19"></h2><h3 data-label="20"></h3><div class="pick" id="p-cpu"></div><p class="note" id="share"></p>
+        <h3 data-label="21"></h3><div class="picks"><div class="pick" id="p-size"></div><div class="pick" id="p-fps"></div><div class="pick" id="p-mbps"></div></div><p class="note" id="picture"></p>
+        <label class="check"><input type="checkbox" id="direct"><span><span data-label="22"></span><br><span class="note" data-label="23"></span></span></label></section>
+    </div>
+  </div>
+  <div class="foot"><p class="note" id="stay" data-label="39"></p><button type="button" class="small" id="menu" data-label="24"></button><button type="button" class="small" id="quit" data-label="25"></button></div>
+</main>
+<dialog id="find"><h2 data-label="30"></h2><p class="note" id="path"></p><div id="list"></div><div class="row"><button type="button" class="shut" data-label="31"></button></div></dialog>
+<dialog id="give"><h2 data-label="14"></h2><label class="field" for="name" data-label="32"></label><input type="text" id="name" maxlength="60" autocomplete="off"><label class="field" for="folder" data-label="33"></label><select id="folder"></select><p class="note row" data-label="34"></p><p id="wrong" role="alert"></p><div class="row"><button type="button" class="main" id="yes" data-label="35"></button><button type="button" class="shut" data-label="31"></button></div></dialog>
+<dialog id="sure"><h2 data-label="36"></h2><p class="note" data-label="37"></p><div class="row"><button type="button" class="main" id="change" data-label="38"></button><button type="button" class="shut" data-label="31"></button></div></dialog>
+<script nonce="NONCE">
+const $ = id => document.getElementById(id), all = q => document.querySelectorAll(q);
+let now = null, gone = false, shut = '', run = '', busy = 0;
+const send = (where, what) => fetch(where, { method: 'POST', headers: { 'X-Seat': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(what || {}) }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const act = (where, what) => send(where, what).then(() => setTimeout(look, 120));
+const make = (tag, text, name) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (name) e.className = name; if (tag === 'button') e.type = 'button'; return e; };
+async function copy(from, text) { const old = from.textContent; let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; } busy = Date.now() + 1300; from.textContent = now.labels[ok ? 27 : 42]; setTimeout(() => { from.textContent = old; busy = 0; look(); }, 1300); }
+
+$('go').onclick = () => { $('go').disabled = true; act(now.idle ? '/open' : '/close'); };
+$('copy').onclick = () => copy($('copy'), ['Second seat', ...now.ids.map(i => `ID: ${i[1]}  (${i[0]})`), `${now.lang === 'ru' ? 'Пароль' : 'Password'}: ${now.password}`].join('\n'));
+$('fresh').onclick = () => now.here ? $('sure').showModal() : act('/fresh'); $('change').onclick = () => { $('sure').close(); act('/fresh'); }; $('kick').onclick = () => act('/fresh');
+$('pause').onclick = () => act('/pause'); $('end').onclick = () => act('/end'); $('menu').onclick = () => send('/menu').then(() => { $('menu').disabled = true; $('menu').textContent += ' ✓'; }); $('quit').onclick = () => send('/quit').then(end);
+$('direct').onchange = () => act('/set', { what: 'direct', value: $('direct').checked ? '1' : '0' });
+for (const b of all('[data-to]')) b.onclick = () => act('/language', { to: b.dataset.to });
+for (const b of all('[data-kind]')) b.onclick = () => act('/set', { what: 'kind', value: b.dataset.kind });
+for (const b of all('.shut')) b.onclick = () => b.closest('dialog').close();
+
+const join = (a, b) => a.endsWith('/') ? a + b : a + '/' + b;
+async function browse(at) {
+  const r = await send('/browse', { at: at || '' }); if (!r.at) return; $('path').textContent = r.at; const list = $('list'); list.replaceChildren();
+  if (r.up) { const b = make('button', '← ' + now.labels[41]); b.onclick = () => browse(r.up); list.append(b); }
+  for (const f of r.files) { const b = make('button', f, 'file'); b.onclick = () => chosen(r.at, f); list.append(b); }
+  for (const f of r.folders) { const b = make('button', f + '/'); b.onclick = () => browse(join(r.at, f)); list.append(b); }
+  if (!r.files.length && !r.folders.length) list.append(make('p', now.labels[40], 'note')); list.scrollTop = 0; if (!$('find').open) $('find').showModal();
+}
+$('add').onclick = () => browse('');
+// The folder of the game is offered from the file upwards; the program itself refuses what is too much.
+function chosen(at, file) {
+  run = join(at, file); $('find').close(); const pick = $('folder'), ways = []; for (let p = at; p && p !== '/' && ways.length < 5; p = p.slice(0, p.lastIndexOf('/'))) ways.push(p);
+  pick.replaceChildren(...ways.map(w => { const o = make('option', w); o.value = w; return o; })); const base = at.slice(at.lastIndexOf('/') + 1); $('name').value = (/^(bin|x64|linux.*|game)$/i.test(base) && ways[1] ? ways[1].slice(ways[1].lastIndexOf('/') + 1) : base).slice(0, 60); if (/^(bin|x64|linux.*)$/i.test(base) && ways[1]) pick.value = ways[1]; $('wrong').textContent = ''; $('give').showModal(); $('name').select();
+}
+$('yes').onclick = async () => { $('yes').disabled = true; const r = await send('/add', { name: $('name').value, folder: $('folder').value, run }); $('yes').disabled = false; if (r.wrong === '') { $('give').close(); look(); } else $('wrong').textContent = r.wrong || '…'; };
+
+function end() { gone = true; for (const d of all('dialog')) d.open && d.close(); const p = make('p', shut); $('all').replaceChildren(p); }
+let drawn = {};
+const fresh = (what, value) => { const v = JSON.stringify(value); if (drawn[what] === v) return false; drawn[what] = v; return true; };
+function picks(box, name, options, idle) { if (!fresh(name, [options, idle])) return; box.replaceChildren(...options.map(([value, text, on]) => { const b = make('button', text); b.setAttribute('aria-pressed', on); b.disabled = !idle; b.onclick = () => act('/set', { what: name, value }); return b; })); }
+function draw(s) {
+  now = s; document.documentElement.lang = s.lang; shut = s.labels[26]; if (Date.now() < busy) return; for (const e of all('[data-label]')) if (!(e.id === 'menu' && e.disabled) && e.textContent !== s.labels[e.dataset.label]) e.textContent = s.labels[e.dataset.label];
+  for (const b of all('[data-to]')) b.setAttribute('aria-pressed', b.dataset.to === s.lang); for (const b of all('[data-kind]')) { b.setAttribute('aria-pressed', b.dataset.kind === s.kind); b.disabled = !s.idle; }
+  if ($('state').textContent !== s.state) $('state').textContent = s.state; $('dot').className = s.dot; $('about').textContent = s.about; $('go').textContent = s.go; $('go').className = s.idle ? 'main' : ''; $('go').disabled = !s.can; $('warning').hidden = !s.warning; if ($('warning').textContent !== s.warning) $('warning').textContent = s.warning;
+  if (fresh('ids', [s.ids, s.lang])) $('ids').replaceChildren(...s.ids.map(([net, id]) => { const row = make('div', null, 'id'), left = make('div'), b = make('button', s.labels[28], 'small'); left.append(make('p', net, 'note'), make('span', id, 'mono')); b.setAttribute('aria-label', `${s.labels[28]} ID, ${net}`); b.onclick = () => copy(b, id); row.append(left, b); return row; }));
+  $('password').textContent = s.password; const some = s.here || s.plays; $('nobody').hidden = some; $('somebody').hidden = !some; $('guest').textContent = s.guest; $('cpu').style.width = s.cpu + '%'; $('cpu-text').textContent = s.cpu + '%'; $('memory').textContent = s.memory; $('pause').textContent = s.pause; $('pause').disabled = $('end').disabled = !s.plays; $('kick').disabled = !s.here;
+  $('steam').hidden = s.kind !== 'steam'; $('given').hidden = s.kind === 'steam'; $('none').hidden = s.games.length > 0; $('add').disabled = !s.idle;
+  if (fresh('games', [s.games, s.idle, s.lang])) $('games').replaceChildren(...s.games.map(g => { const row = make('div', null, 'game'), left = make('div'), b = make('button', s.labels[29], 'small'); left.append(make('b', g.name), make('p', g.folder)); if (g.wrong) left.append(make('p', g.wrong, 'wrong')); b.disabled = !s.idle; b.onclick = () => act('/drop', { name: g.name }); b.setAttribute('aria-label', `${s.labels[29]} ${g.name}`); row.append(left, b); return row; }));
+  for (const n of ['cpu', 'size', 'fps', 'mbps']) picks($('p-' + n), n, s.picks[n], s.idle); $('share').textContent = s.share; $('picture').textContent = s.picture; $('direct').checked = s.direct; $('direct').disabled = !s.idle; $('stay').hidden = !s.open;
+}
+let misses = 0;
+async function look() {
+  if (gone) return;
+  try { const r = await fetch('/state?' + (document.hidden ? 'hidden' : ''), { cache: 'no-store' }); if (!r.ok) throw 0; const s = await r.json(); misses = 0; if (!gone) draw(s); } catch { if (++misses > 3 && shut) end(); }
+}
+document.addEventListener('visibilitychange', look); look(); setInterval(look, 900);
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ The program folder also holds:
 - OpenSSL (libssl, libcrypto), www.openssl.org, Apache License 2.0
 - zlib and zlib-ng (zlib*.dll), zlib.net and github.com/zlib-ng/zlib-ng, zlib license
 - Microsoft Visual C++ runtime (msvcp140*, vcruntime140*, concrt140)
-The friend's program for Linux holds the .NET runtime, github.com/dotnet/runtime, MIT License.
+The programs for Linux hold the .NET runtime, github.com/dotnet/runtime, MIT License. The host for Linux fetches Wolf and the desktops of Games on Whales, github.com/games-on-whales, MIT License, as Docker images; they are not part of the download.
 
 
                                  Apache License

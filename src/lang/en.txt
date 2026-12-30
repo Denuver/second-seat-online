@@ -1003,3 +1003,112 @@ The program is closed, you can close this tab.
 
 Если браузер не открылся, откройте этот адрес сами:
 If the browser did not open, open this address yourself:
+
+# The host on Linux
+Нужен Docker. Установите его: https://docs.docker.com/engine/install
+Docker is needed. Install it: https://docs.docker.com/engine/install
+
+Нужен обычный Docker Engine, не Docker Desktop и не из snap: https://docs.docker.com/engine/install
+The plain Docker Engine is needed, not Docker Desktop and not the one from snap: https://docs.docker.com/engine/install
+
+Docker не пускает эту учётную запись. Выполните: sudo usermod -aG docker $USER, затем выйдите из системы и войдите снова
+Docker does not let this account in. Run: sudo usermod -aG docker $USER, then sign out and in again
+
+Docker не отвечает. Запустите его: sudo systemctl enable --now docker
+Docker does not answer. Start it: sudo systemctl enable --now docker
+
+Docker не выполнил «{0}»: {1}
+Docker did not do "{0}": {1}
+
+Скачиваю: {0}
+Downloading: {0}
+
+Скачиваю: {0}, частей готово: {1}
+Downloading: {0}, parts done: {1}
+
+Не получилось скачать {0}: {1}
+Could not download {0}: {1}
+
+рабочий стол друга
+the friend's desktop
+
+Запускаю рабочий стол друга
+Starting the friend's desktop
+
+Не получилось закрыть от друга домашнюю сеть, поэтому пускать его нельзя. {0}
+Could not close your home network to the friend, so they must not be let in. {0}
+
+Видеокарта не найдена. Картинку рисует процессор, играм этого не хватит.
+No graphics card was found. The processor draws the picture, which is not enough for games.
+
+Docker не видит видеокарту NVIDIA. Установите NVIDIA Container Toolkit: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit
+Docker cannot see the NVIDIA card. Install the NVIDIA Container Toolkit: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit
+
+Wolf не запустился: {0}
+Wolf did not start: {0}
+
+Wolf не ответил. Подробности: docker logs {0}
+Wolf did not answer. More about it: docker logs {0}
+
+Wolf ответил не так, как ожидалось
+Wolf answered in an unexpected way
+
+Wolf отказал: {0}
+Wolf refused: {0}
+
+Wolf не ответил: {0}
+Wolf did not answer: {0}
+
+{0}: друг не сможет ничего менять в папке игры, даже для себя. Если игра не запустится, перенесите её на обычный диск Linux.
+{0}: your friend cannot change anything in the game's folder, not even for themselves. If the game does not start, move it to an ordinary Linux disk.
+
+Порты Moonlight заняты другой программой. Если это ваш собственный Sunshine, закройте его. {0}
+Moonlight's ports are used by another program. If it is your own Sunshine, close it. {0}
+
+Нет папки {0}
+There is no folder {0}
+
+{0}: в пути не должно быть двоеточий и запятых
+{0}: the path must not have colons or commas
+
+{0}: это системная или личная папка, положите игру в отдельную
+{0}: this is a system or personal folder, put the game into one of its own
+
+{0}: это игра для Windows. Её друг сможет запустить через свой Steam
+{0}: this is a game for Windows. Your friend can run it through a Steam of their own
+
+{0}: этому файлу не разрешён запуск
+{0}: this file is not allowed to run
+
+Игры можно менять, когда место закрыто.
+The games can be changed while the seat is closed.
+
+Что увидит друг
+What your friend sees
+
+Рабочий стол с моими играми
+A desktop with my games
+
+Свой Steam
+Their own Steam
+
+Друг войдёт в свой аккаунт, а его игры скачаются на ваш диск. Защита вашего ПК в этом режиме слабее: Steam требует больше прав. Включайте его только для тех, кому доверяете.
+Your friend signs in to their own account, and their games are downloaded to your disk. Your PC is protected less in this mode: Steam asks for more rights. Use it only for people you trust.
+
+Напрямую, без крюка через VPN. Вы с другом узнаете адреса интернета друг друга.
+Directly, without a detour through a VPN. You and your friend learn each other's internet address.
+
+Название игры
+Name of the game
+
+В ней должна быть вся игра и ничего лишнего. Если игра хранит там ваш вход или сохранения, друг их увидит. Менять он будет только свою копию.
+It must hold the whole game and nothing else. If the game keeps your sign-in or saves there, your friend can see them. They change only a copy of their own.
+
+Вкладку можно закрыть, место останется открытым. Чтобы вернуться сюда, запустите программу ещё раз.
+You can close this tab, the seat stays open. To come back here, start the program again.
+
+Здесь нет программ для Linux.
+There are no Linux programs here.
+
+Программа уже запущена. Сначала закройте её.
+The program is already running. Close it first.

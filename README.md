@@ -22,7 +22,7 @@ already has. This project adds the way over the network. It is a hobby project, 
 - **The same game together.** Make a copy for your friend, start yours, and play over the network on one PC.
 - **A short way.** The two programs look for a direct connection by themselves, with a VPN such as Mullvad in the way, too, and fit the picture to the internet.
 - **English and Russian.** The switch is at the top of every window.
-- **Your friend may use Linux.** Your own PC needs Windows.
+- **Linux as well,** on either side. The host for Linux is younger and does less: see [LINUX.md](LINUX.md).
 
 ## How it looks
 
@@ -55,11 +55,13 @@ the game itself then takes the shortest way it finds.
 
 ```sh
 tar xzf second-seat-connect-linux-x64.tar.gz
-./second-seat/second-seat-connect
+./second-seat-connect/second-seat-connect
 ```
 
 It opens as a page in their browser that only their own PC can reach, and fetches Moonlight by itself. `--text` keeps it in the terminal, `--menu` adds it to the applications menu.
 It does not update itself; when your version is newer, it says so.
+
+**Your own PC runs Linux?** Then you need `second-seat-host-linux-x64.tar.gz` and Docker: see [LINUX.md](LINUX.md). The rest of this page is about Windows.
 
 **The same game together:** press **Own copy** next to the game, start yours, host a network game, and let your friend join `127.0.0.1`.
 
@@ -109,7 +111,7 @@ You can see their screen, and their program tells them so.
 | | |
 |---|---|
 | With a real friend over the internet | Signing in, the direct line, closing the disks, the frame limit, the friend's program updating itself, the window with their screen |
-| Only by tests so far | Two complete Steams at once, the friend's desktop, own copies and playing the same game together, the way past Mullvad, the gamepad. The program for Linux: signing in, the line and starting Moonlight, on six distributions, but nobody has looked at a real game with it |
+| Only by tests so far | Two complete Steams at once, the friend's desktop, own copies and playing the same game together, the way past Mullvad, the gamepad. The programs for Linux: see [LINUX.md](LINUX.md#what-has-been-tried) |
 
 About 250 automatic checks run in `tests\online.cmd`, `tests\input.cmd` and `tests\look.cmd`. Tried on one PC with an RTX 3060; reports from others are welcome.
 
@@ -138,7 +140,7 @@ Needs Windows 11 and Visual Studio or its Build Tools with C++. The C# parts use
 The parts of the original program that need FreeRDP come out of its release, which is checked against its checksum first. The first build makes a key for signing
 updates in your own Windows account, so a friend's program built by you takes updates only from you.
 
-The friend's program for Linux needs the .NET 11 SDK: `sh linux/pack.sh`. It shares the sign-in and the line with the one for Windows; its tests are in `linux/test` and run on GitHub.
+The programs for Linux need the .NET 11 SDK: `sh linux/pack.sh`. They share the sign-in and the line with those for Windows; their tests are in `linux/test` and run on GitHub.
 
 A second person at the *same* PC, with their own monitor, mouse and keyboard, works as well: see [LOCAL.md](LOCAL.md).
 

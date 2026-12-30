@@ -1,4 +1,4 @@
-# Builds the friend's program for Linux and tries it on several systems. The .NET inside it is Microsoft's own build for glibc 2.27 and later,
+# Builds the programs for Linux. The friend's is tried on several systems, the host with the real Docker, Wolf and Moonlight. The .NET inside it is Microsoft's own build for glibc 2.27 and later,
 # so it does not matter how new the system is that puts it together.
 name: Linux
 on:
@@ -49,6 +49,25 @@ jobs:
         with:
           name: linux
       - run: |
-          tar xzf second-seat-connect-linux-x64.tar.gz && tar xzf test.tar.gz && ./second-seat/second-seat-connect --version
-          HOME=$PWD/person ./second-seat/second-seat-connect --menu && cat person/.local/share/applications/second-seat.desktop && ls -ld person/.local/share/SecondSeat
-          ./test/second-seat-test second-seat/second-seat-connect --moonlight
+          for f in *.tar.gz; do tar xzf $f; done; ./second-seat-connect/second-seat-connect --version && ./second-seat-host/second-seat-host --version
+          HOME=$PWD/person ./second-seat-connect/second-seat-connect --menu && cat person/.local/share/applications/second-seat.desktop && ls -ld person/.local/share/SecondSeat
+          ./test/second-seat-test second-seat-connect/second-seat-connect --moonlight
+          ./test/second-seat-test --host second-seat-host/second-seat-host second-seat-connect/second-seat-connect
+  host:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux
+      - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb imagemagick libegl1 libgl1 libopengl0 libxkbcommon0 libxkbcommon-x11-0 libdbus-1-3 libx11-xcb1 libdrm2 libfontconfig1
+      - run: |
+          for f in *.tar.gz; do tar xzf $f; done; mkdir -p pictures; docker version; df -h /
+          bash linux/test/real.sh second-seat-host/second-seat-host second-seat-connect/second-seat-connect pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures
+          path: pictures

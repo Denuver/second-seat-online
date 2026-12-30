@@ -1,5 +1,5 @@
 <!-- Plays the host and Moonlight, everything on this PC. Start it with the path of second-seat-connect, or of its .dll -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-test</AssemblyName><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultItems>false</EnableDefaultItems><InvariantGlobalization>true</InvariantGlobalization><NoWarn>$(NoWarn);SYSLIB0057;CS0649</NoWarn></PropertyGroup>
-  <ItemGroup><Compile Include="Test.cs;../../src/Handshake.cs;../../src/Line.cs;../../src/SeatGate.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="Test.cs;HostTest.cs;../host/Settings.cs;../host/Docker.cs;../host/Wolf.cs;../host/Desk.cs;../../src/Handshake.cs;../../src/Line.cs;../../src/Ways.cs;../../src/SeatGate.cs;../../src/Lang.cs" /></ItemGroup>
 </Project>

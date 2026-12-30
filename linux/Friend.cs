@@ -62,5 +62,5 @@ partial class Connect
     // Closes the game and tells the host that we have gone.
     public void Stop() { stop.Cancel(); for (int i = 0; i < 60 && Busy; i++) Thread.Sleep(100); }
 
-    public static string Private { get { var home = Home; if (OperatingSystem.IsWindows()) Directory.CreateDirectory(home); else { Directory.CreateDirectory(home, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); File.SetUnixFileMode(home, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); } return home; } }
+    public static string Private { get { Launch.Private(Home); return Home; } }
 }
