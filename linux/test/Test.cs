@@ -20,13 +20,16 @@ static class Test
 
     [DllImport("libc", SetLastError = true)] static extern int kill(int pid, int signal);
 
+    // The test may be reading it at this very moment.
+    static void Write(string log, string line) { for (int i = 0; ; i++) try { File.AppendAllText(log, line); return; } catch (IOException) when (i < 100) { Thread.Sleep(10); } }
+
     // What Moonlight does, as far as the program can see. It lies in the folder that FAKE_MOONLIGHT names.
     static int Moonlight(string folder, string[] a)
     {
-        File.AppendAllText(Path.Combine(folder, "log.txt"), string.Join(" ", a.Select(x => x.Contains(' ') ? "\"" + x + "\"" : x)) + "\n"); var ini = Path.Combine(Directory.GetCurrentDirectory(), "Moonlight Game Streaming Project", "Moonlight.ini"); if (a[0] == "list") return File.Exists(ini) ? 0 : 1;
+        Write(Path.Combine(folder, "log.txt"), string.Join(" ", a.Select(x => x.Contains(' ') ? "\"" + x + "\"" : x)) + "\n"); var ini = Path.Combine(Directory.GetCurrentDirectory(), "Moonlight Game Streaming Project", "Moonlight.ini"); if (a[0] == "list") return File.Exists(ini) ? 0 : 1;
         if (a[0] == "pair") { Directory.CreateDirectory(Path.GetDirectoryName(ini)); File.WriteAllText(ini, "[General]\n\n[hosts]\n1\\srvcert=\"@ByteArray(" + File.ReadAllText(Path.Combine(folder, "shows.txt")) + ")\"\nsize=1\n"); Thread.Sleep(20000); return 0; }
         int got = 0; for (int c = 0; c < 3; c++) using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveTimeout = 700, ReceiveBufferSize = 1 << 20 }) { s.Bind(new IPEndPoint(IPAddress.Loopback, 0)); var to = new IPEndPoint(IPAddress.Loopback, (int.TryParse(Environment.GetEnvironmentVariable("FAKE_PORT"), out var other) ? other : Port) + 9 + c); new Thread(() => { for (int i = 0; i < 400; i++) { var b = new byte[c == 0 ? 1100 : 90]; b[0] = (byte)i; b[1] = (byte)(i >> 8); b[2] = (byte)c; s.SendTo(b, to); if (i % 4 == 3) Thread.Sleep(4); } }).Start(); var seen = new HashSet<int>(); var r = new byte[2048]; try { while (seen.Count < 400) { int n = s.Receive(r); if (n == (c == 0 ? 1100 : 90) && r[2] == c) seen.Add(r[0] | r[1] << 8); } } catch (SocketException) { } got += seen.Count; }
-        File.AppendAllText(Path.Combine(folder, "log.txt"), "echo " + got + "\n"); if (File.Exists(Path.Combine(folder, "long"))) Thread.Sleep(30000); return 0;
+        Write(Path.Combine(folder, "log.txt"), "echo " + got + "\n"); if (File.Exists(Path.Combine(folder, "long"))) Thread.Sleep(30000); return 0;
     }
 
     static ProcessStartInfo Client(string moon, params string[] a)
@@ -45,7 +48,7 @@ static class Test
     static int Main(string[] a)
     {
         var docker = Environment.GetEnvironmentVariable("FAKE_DOCKER"); if (docker != null) return HostTest.Docker(docker, a); var moon = Environment.GetEnvironmentVariable("FAKE_MOONLIGHT"); if (moon != null) return Moonlight(moon, a); if (a[0] == "--host") return HostTest.Run(a[1], a[2]); Console.OutputEncoding = new UTF8Encoding(false); exe = Path.GetFullPath(a[0]); root = Path.Combine(Path.GetTempPath(), "second-seat-test-" + Guid.NewGuid().ToString("N").Substring(0, 8)); moon = Path.Combine(root, "moon"); Directory.CreateDirectory(moon); Directory.CreateDirectory(Path.Combine(root, "home", "SecondSeat", "moonlight")); var log = Path.Combine(moon, "log.txt");
-        Func<string[]> told = () => File.Exists(log) ? File.ReadAllLines(log) : new string[0]; Func<X509Certificate2> paper = () => (X509Certificate2)typeof(SeatGate).GetMethod("Paper", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null); Func<X509Certificate2, string> pem = c => "-----BEGIN CERTIFICATE-----\\n" + Convert.ToBase64String(c.RawData) + "\\n-----END CERTIFICATE-----\\n";
+        Func<string[]> told = () => { for (int i = 0; ; i++) try { return File.Exists(log) ? File.ReadAllLines(log) : new string[0]; } catch (IOException) when (i < 100) { Thread.Sleep(10); } }; Func<X509Certificate2> paper = () => (X509Certificate2)typeof(SeatGate).GetMethod("Paper", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null); Func<X509Certificate2, string> pem = c => "-----BEGIN CERTIFICATE-----\\n" + Convert.ToBase64String(c.RawData) + "\\n-----END CERTIFICATE-----\\n";
         try
         {
             int code; Line.Sunshine = IPAddress.Parse("127.0.0.2"); var echo = Enumerable.Range(0, 3).Select(i => { var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 1 << 20 }; s.Bind(new IPEndPoint(Line.Sunshine, Port + 9 + i)); new Thread(() => { var b = new byte[2048]; EndPoint f = new IPEndPoint(IPAddress.Any, 0); while (true) try { int n = s.ReceiveFrom(b, ref f); s.SendTo(b, n, SocketFlags.None, f); } catch (SocketException) { } catch (ObjectDisposedException) { return; } }) { IsBackground = true }.Start(); return s; }).ToList();
@@ -90,7 +93,7 @@ static class Test
     // The real Moonlight: fetched, checked, unpacked and asked something it can answer without a screen. Only where there is internet and Linux.
     static void Real()
     {
-        var home = Path.Combine(root, "home", "SecondSeat", "moonlight"); Directory.Delete(home, true); int code; var said = Run(null, "AAAA-BBBB-CCCC", out code, SeatId.Of(IPAddress.Parse("127.0.0.9"))); var run = Path.Combine(home, "squashfs-root", "AppRun"); Is(File.Exists(run) && File.Exists(Path.Combine(home, "portable.dat")) && said.Contains("Unpacking Moonlight"), "the real Moonlight is fetched, checked and unpacked"); if (!File.Exists(run)) { Console.WriteLine(said); return; }
+        var home = Path.Combine(root, "home", "SecondSeat", "moonlight"); Directory.Delete(home, true); int code; var said = Run(null, "AAAA-BBBB-CCCC", out code, SeatId.Of(IPAddress.Parse("127.0.0.9"))); var run = Path.Combine(home, "squashfs-root", "AppRun"); Is(File.Exists(run) && File.Exists(Path.Combine(home, "portable.dat")) && (said.Contains("Unpacking Moonlight") || said.Contains("Распаковываю Moonlight")), "the real Moonlight is fetched, checked and unpacked"); Is(!said.Contains("will not start") && !said.Contains("не запустится"), "and finds everything it needs in this system"); if (bad.Count > 0) Console.WriteLine(said); if (!File.Exists(run)) return;
         var ask = new ProcessStartInfo(run, "list 127.0.0.1:" + (Port + 200)) { WorkingDirectory = home, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true }; ask.Environment["QT_QPA_PLATFORM"] = "offscreen"; using (var p = Process.Start(ask)) { var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(40000)) p.Kill(true); Console.WriteLine("     " + string.Join("\n     ", (o.Result + e.Result).Split('\n').Where(l => l.Trim() != "").TakeLast(6))); Is(p.HasExited && Directory.Exists(Path.Combine(home, "Moonlight Game Streaming Project")), "it starts and keeps its settings in our folder"); }
     }
 }

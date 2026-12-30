@@ -77,9 +77,9 @@ class Wolf
     void Hear()
     {
         string said; var from = Path.Combine(Voice, "pulse-socket"); var to = Path.Combine(Live, "pulse-socket"); foreach (var old in Directory.GetFiles(Live).Concat(Directory.GetFiles(Voice))) File.Delete(old);
-        Docker.Must(60, "run", "-d", "--name", Sound, "--network", "none", "--user", Person(getuid) + ":" + Person(getgid), "--cap-drop", "ALL", "--read-only", "--tmpfs", "/tmp", "--pids-limit", "64", "--memory", "512m", "--security-opt", "no-new-privileges:true", "--security-opt", "label=disable", "-e", "HOME=/tmp", "-e", "XDG_RUNTIME_DIR=/tmp", "-v", Voice + ":/sound:rw", "--entrypoint", "pulseaudio", Image,
+        Docker.Must(60, "run", "-d", "--name", Sound, "--network", "none", "--user", Person(getuid) + ":" + Person(getgid), "--cap-drop", "ALL", "--read-only", "--tmpfs", "/tmp:mode=700,uid=" + Person(getuid) + ",gid=" + Person(getgid), "--pids-limit", "64", "--memory", "512m", "--security-opt", "no-new-privileges:true", "--security-opt", "label=disable", "-e", "HOME=/tmp", "-e", "XDG_RUNTIME_DIR=/tmp", "-v", Voice + ":/sound:rw", "--entrypoint", "pulseaudio", Image,
             "-n", "--daemonize=false", "--fail=false", "--exit-idle-time=-1", "--load=module-native-protocol-unix auth-anonymous=1 socket=/sound/pulse-socket", "--load=module-always-sink", "--log-target=stderr");
-        for (int i = 0; !File.Exists(from); i++) { if (i == 60) { Docker.Try(10, out said, "logs", Sound); throw new Trouble("Не получилось включить звук для друга: " + Lines(said).LastOrDefault()); } Thread.Sleep(250); }
+        for (int i = 0; !File.Exists(from); i++) { if (i == 60) { Docker.Try(10, out said, "logs", Sound); note("sound: " + said); throw new Trouble("Не получилось включить звук для друга: " + Lines(said).LastOrDefault()); } Thread.Sleep(250); }
         if (!OperatingSystem.IsWindows() && link(from, to) != 0) throw new Trouble("Не получилось включить звук для друга: " + Marshal.GetPInvokeErrorMessage(Marshal.GetLastPInvokeError()));
     }
 

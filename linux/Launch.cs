@@ -34,7 +34,7 @@ sealed class Launch : IDisposable
     // For this person only, nothing is changed in the system.
     public static void Menu(string file, string name, string about, string russian, string icon)
     {
-        if (!OperatingSystem.IsLinux()) return; var share = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); var icons = Path.Combine(share, "icons/hicolor/scalable/apps"); var apps = Path.Combine(share, "applications"); Directory.CreateDirectory(icons); Directory.CreateDirectory(apps);
+        if (!OperatingSystem.IsLinux()) return; var share = Lang.Share; var icons = Path.Combine(share, "icons/hicolor/scalable/apps"); var apps = Path.Combine(share, "applications"); Directory.CreateDirectory(icons); Directory.CreateDirectory(apps);
         File.WriteAllText(Path.Combine(icons, file + ".svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#0e1217\"/>" + icon + "</svg>\n");
         var exec = "\"" + Environment.ProcessPath.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("`", "\\`").Replace("$", "\\$").Replace("%", "%%") + "\""; File.WriteAllText(Path.Combine(apps, file + ".desktop"), "[Desktop Entry]\nType=Application\nName=" + name + "\nComment=" + about + "\n" + russian + "\nExec=" + exec.Replace("\\", "\\\\") + "\nIcon=" + file + "\nTerminal=false\nCategories=Game;Network;\n");
     }

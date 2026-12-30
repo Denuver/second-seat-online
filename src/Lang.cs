@@ -24,8 +24,10 @@ static class Lang
     // English until somebody chooses.
     public static string Now { get { if (now == null) Set(Saved); return now; } }
 #if NETCOREAPP
-    // Where the friend's program on Linux keeps its things: ~/.local/share/SecondSeat, unless the variable names another folder.
-    public static readonly string Data = Path.Combine(Environment.GetEnvironmentVariable("SECOND_SEAT_HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SecondSeat");
+    // In a new account this folder is not there yet, and without DoNotVerify the answer would be nothing at all: our files would land wherever the program was started.
+    public static string Share { get { return Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify); } }
+    // Where the programs on Linux keep their things: ~/.local/share/SecondSeat, unless the variable names another folder.
+    public static readonly string Data = Path.Combine(Environment.GetEnvironmentVariable("SECOND_SEAT_HOME") ?? Share, "SecondSeat");
     static string Place { get { return Path.Combine(Data, "language.txt"); } }
     static string Saved { get { try { var v = File.ReadAllText(Place).Trim(); return All.Contains(v) ? v : All[0]; } catch (IOException) { return All[0]; } catch (UnauthorizedAccessException) { return All[0]; } } }
     static void Save(string language) { try { Directory.CreateDirectory(Path.GetDirectoryName(Place)); File.WriteAllText(Place, language); } catch (IOException) { } catch (UnauthorizedAccessException) { } }

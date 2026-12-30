@@ -17,7 +17,7 @@ static class Docker
 
     public static int Try(int seconds, out string said, params string[] a)
     {
-        try { using (var p = Process.Start(How(a))) { var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(seconds * 1000)) { p.Kill(true); said = "docker " + a[0] + ": no answer"; return -1; } said = (p.ExitCode == 0 ? o.Result : e.Result + o.Result).Trim(); return p.ExitCode; } }
+        try { using (var p = Process.Start(How(a))) { var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(seconds * 1000)) { p.Kill(true); said = "docker " + a[0] + ": no answer"; return -1; } said = (p.ExitCode != 0 ? e.Result + o.Result : a[0] == "logs" ? o.Result + e.Result : o.Result).Trim(); return p.ExitCode; } }
         catch (System.ComponentModel.Win32Exception) { throw new Trouble("Нужен Docker. Установите его: https://docs.docker.com/engine/install"); }
     }
 

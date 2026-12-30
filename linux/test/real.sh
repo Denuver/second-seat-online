@@ -15,7 +15,8 @@ chmod 755 "$game"; echo original > "$work/games/It's a Game/data.txt"; "$host" -
 python3 -m http.server 8099 --directory "$work/games" >/dev/null 2>&1 & web=$!
 
 "$host" --text > "$work/host.txt" 2>&1 & h=$!
-until_ok 420 grep -q "^Password: " "$work/host.txt"; is $? "the place opens with the real Docker and the real Wolf"; cat "$work/host.txt"
+opened() { grep -q "^Password: " "$1"; }; ready() { until_ok 420 sh -c "grep -q '^Password: ' '$1' || ! kill -0 $2" && opened "$1"; } # it does not wait for a program that has given up
+ready "$work/host.txt" $h; is $? "the place opens with the real Docker and the real Wolf"; cat "$work/host.txt"
 if grep -q "^Password: " "$work/host.txt"; then
   password=$(sed -n 's/^Password: //p' "$work/host.txt"); id=$(sed -n 's/^ID: \([0-9 ]*[0-9]\).*/\1/p' "$work/host.txt" | head -1)
 
@@ -52,6 +53,6 @@ if grep -q "^Password: " "$work/host.txt"; then
 fi
 kill $h; wait $h; is $? "the place closes"; [ -z "$(docker ps -aq --filter name=second-seat --filter name=SecondSeat)" ] && [ -z "$(docker volume ls -q --filter name=second-seat)" ]; is $? "and nothing is left running"
 # The friend leaves a link where Wolf expects its own folder, and the evening ends abruptly.
-kept=$(sudo find "$work/home/SecondSeat/wolf" -maxdepth 2 -mindepth 2 -name "Second seat" | head -1); if [ -n "$kept" ]; then sudo ln -sfn / "$kept/udev"; "$host" --text > "$work/again.txt" 2>&1 & h=$!; until_ok 120 grep -q "^Password: " "$work/again.txt"; is $? "it opens a second time"; sudo test ! -L "$kept/udev"; is $? "a link the friend has left is gone"; kill $h; wait $h; fi
+kept=$(sudo find "$work/home/SecondSeat/wolf" -maxdepth 2 -mindepth 2 -name "Second seat" | head -1); if [ -n "$kept" ]; then sudo ln -sfn / "$kept/udev"; "$host" --text > "$work/again.txt" 2>&1 & h=$!; ready "$work/again.txt" $h; is $? "it opens a second time"; sudo test ! -L "$kept/udev"; is $? "a link the friend has left is gone"; kill $h; wait $h; fi
 "$host" --remove && [ ! -e "$work/home/SecondSeat/wolf" ] && [ ! -e "$work/home/SecondSeat/changes" ]; is $? "everything it has made can be taken away"; kill $web; echo "== log"; cat "$work/home/SecondSeat/host.log"
 rm -rf "$work"; [ $bad = 0 ] && echo "The real host works." || { echo "FAILED: $bad"; exit 1; }

@@ -41,16 +41,16 @@ jobs:
     steps:
       - name: What a desktop has anyway
         run: |
-          if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ca-certificates openssl libstdc++6 tar gzip libegl1 libgl1 libopengl0 libfontconfig1 libxkbcommon0 libdbus-1-3 libx11-xcb1 libdrm2
-          elif command -v dnf; then dnf install -y -q ca-certificates openssl-libs libstdc++ tar gzip mesa-libEGL mesa-libGL libglvnd-opengl fontconfig libxkbcommon dbus-libs libX11-xcb libdrm
-          elif command -v pacman; then pacman -Syu --noconfirm --needed ca-certificates openssl gcc-libs tar gzip mesa libglvnd fontconfig libxkbcommon dbus libx11 libdrm
-          else zypper -n install ca-certificates-mozilla libopenssl3 libstdc++6 tar gzip Mesa-libEGL1 Mesa-libGL1 libOpenGL0 fontconfig libxkbcommon0 libdbus-1-3 libX11-xcb1 libdrm2; fi
+          if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ca-certificates openssl tar gzip libgtk-3-0 libasound2-data libegl1 libgl1 libopengl0 libx11-xcb1 && { apt-get install -y -q libasound2t64 || apt-get install -y -q libasound2; }
+          elif command -v dnf; then dnf install -y -q ca-certificates openssl-libs tar gzip gtk3 alsa-lib mesa-libEGL mesa-libGL libglvnd-opengl libX11-xcb
+          elif command -v pacman; then pacman -Syu --noconfirm --needed ca-certificates openssl tar gzip gtk3 alsa-lib mesa libglvnd
+          else zypper -n install ca-certificates-mozilla libopenssl3 tar gzip libgtk-3-0 libasound2 Mesa-libEGL1 Mesa-libGL1 libglvnd libX11-xcb1; fi
       - uses: actions/download-artifact@v8
         with:
           name: linux
       - run: |
           for f in *.tar.gz; do tar xzf $f; done; ./second-seat-connect/second-seat-connect --version && ./second-seat-host/second-seat-host --version
-          HOME=$PWD/person ./second-seat-connect/second-seat-connect --menu && cat person/.local/share/applications/second-seat.desktop && ls -ld person/.local/share/SecondSeat
+          mkdir person && HOME=$PWD/person ./second-seat-connect/second-seat-connect --menu && HOME=$PWD/person ./second-seat-host/second-seat-host --menu && cat person/.local/share/applications/*.desktop && ls -ld person/.local/share/SecondSeat && test ! -e SecondSeat
           ./test/second-seat-test second-seat-connect/second-seat-connect --moonlight
           ./test/second-seat-test --host second-seat-host/second-seat-host second-seat-connect/second-seat-connect
   host:
