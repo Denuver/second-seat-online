@@ -1112,3 +1112,9 @@ There are no Linux programs here.
 
 Программа уже запущена. Сначала закройте её.
 The program is already running. Close it first.
+
+Не получилось включить звук для друга: {0}
+Could not start the sound for your friend: {0}
+
+Обновите Docker до версии 28 или новее: в старых другие компьютеры вашей сети могут постучаться к Wolf в обход нашей двери.
+Update Docker to version 28 or later: with older ones other computers in your network can knock at Wolf, past our door.

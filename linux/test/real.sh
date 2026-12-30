@@ -42,6 +42,7 @@ if grep -q "^Password: " "$work/host.txt"; then
     no docker exec "$v" mknod /tmp/k c 13 64; is $? "not even root there can make itself a keyboard device"
     no docker exec "$v" ls /var/run/docker.sock; is $? "Docker is out of reach"; no docker exec "$v" ls "$HOME/seat-real"* "$work"; is $? "and so are the owner's folders"
     docker exec "$v" sh -c 'ls /dev/input /dev/uinput 2>&1' | sed 's/^/     /'
+    [ "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{.HostConfig.CapDrop}} {{len .Mounts}}' second-seat-sound)" = "none [ALL] 1" ]; is $? "the sound server can do nothing but sound"; docker exec -u retro "$v" sh -c 'pactl info || ls -l $PULSE_SERVER' 2>&1 | head -4; docker exec second-seat-wolf sh -c 'pactl list short sinks' ; docker exec second-seat-wolf pactl list short sinks | grep -q virtual_sink; is $? "and Wolf uses it for the friend"
     docker exec -d -u retro -e DISPLAY=:0 -e HOME=/home/retro "$v" "/games/1/start me.sh"; until_ok 20 as test -f /games/1/saved.txt; is $? "the game starts and can write into its folder"; sleep 4; import -display :7 -window root "$out/2-game.png"
     [ "$(cat "$work/games/It's a Game/data.txt")" = original ] && [ ! -e "$work/games/It's a Game/saved.txt" ]; is $? "the owner's game is untouched all the same"
     sleep 45; inside wget -q -T 15 -O /dev/null http://example.com/; is $? "the friend's internet still works after a while"; kill -0 $f; is $? "and they are still connected"
@@ -50,5 +51,7 @@ if grep -q "^Password: " "$work/host.txt"; then
   echo "== Wolf"; docker logs second-seat-wolf 2>&1 | grep -v DEBUG | tail -60; [ -n "$v" ] && { echo "== the desktop"; docker logs "$v" 2>&1 | tail -40; }
 fi
 kill $h; wait $h; is $? "the place closes"; [ -z "$(docker ps -aq --filter name=second-seat --filter name=SecondSeat)" ] && [ -z "$(docker volume ls -q --filter name=second-seat)" ]; is $? "and nothing is left running"
+# The friend leaves a link where Wolf expects its own folder, and the evening ends abruptly.
+kept=$(sudo find "$work/home/SecondSeat/wolf" -maxdepth 2 -mindepth 2 -name "Second seat" | head -1); if [ -n "$kept" ]; then sudo ln -sfn / "$kept/udev"; "$host" --text > "$work/again.txt" 2>&1 & h=$!; until_ok 120 grep -q "^Password: " "$work/again.txt"; is $? "it opens a second time"; sudo test ! -L "$kept/udev"; is $? "a link the friend has left is gone"; kill $h; wait $h; fi
 "$host" --remove && [ ! -e "$work/home/SecondSeat/wolf" ] && [ ! -e "$work/home/SecondSeat/changes" ]; is $? "everything it has made can be taken away"; kill $web; echo "== log"; cat "$work/home/SecondSeat/host.log"
 rm -rf "$work"; [ $bad = 0 ] && echo "The real host works." || { echo "FAILED: $bad"; exit 1; }

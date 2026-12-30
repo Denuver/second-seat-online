@@ -10,6 +10,9 @@ static class Docker
 {
     public static readonly string Exe = Environment.GetEnvironmentVariable("SECOND_SEAT_DOCKER") ?? "docker";
 
+    // Before version 28 a neighbour in the home network could reach a port that is published for this PC only.
+    public static bool Old;
+
     static ProcessStartInfo How(string[] a) { var p = new ProcessStartInfo(Exe) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 }; foreach (var x in a) p.ArgumentList.Add(x); return p; }
 
     public static int Try(int seconds, out string said, params string[] a)
@@ -23,6 +26,7 @@ static class Docker
     public static void Check()
     {
         string said; if (Try(20, out said, "version", "--format", "{{.Server.Version}}") != 0) throw new Trouble(said.Contains("permission denied") ? "Docker не пускает эту учётную запись. Выполните: sudo usermod -aG docker $USER, затем выйдите из системы и войдите снова" : "Docker не отвечает. Запустите его: sudo systemctl enable --now docker");
+        int major; Old = int.TryParse(said.Split('.')[0], out major) && major < 28;
         // Docker Desktop runs in a virtual machine without the graphics card, and the one from snap cannot see hidden folders.
         if (Exe != "docker") return; if (!File.Exists("/var/run/docker.sock") || Try(20, out said, "info", "--format", "{{.OperatingSystem}}") != 0 || said.Contains("Docker Desktop") || File.Exists("/snap/bin/docker") && !File.Exists("/usr/bin/docker")) throw new Trouble("Нужен обычный Docker Engine, не Docker Desktop и не из snap: https://docs.docker.com/engine/install");
     }
