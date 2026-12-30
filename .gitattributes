@@ -4,3 +4,5 @@ freerdp.patch -text
 *.mp4 binary
 *.png binary
 *.ico binary
+*.sh text eol=lf
+*.html text eol=lf

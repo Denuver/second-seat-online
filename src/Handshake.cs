@@ -45,10 +45,13 @@ static class Handshake
         var raw = Random(12); var p = new string(raw.Select(b => Letters[b & 31]).ToArray()); return p.Substring(0, 4) + "-" + p.Substring(4, 4) + "-" + p.Substring(8);
     }
 
-    public static byte[] Random(int size) { var b = new byte[size]; using (var r = new RNGCryptoServiceProvider()) r.GetBytes(b); return b; }
+    public static byte[] Random(int size) { var b = new byte[size]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); return b; }
 
     static string Plain(string password) { return new string((password ?? "").ToUpperInvariant().Where(c => c != '-' && !char.IsWhiteSpace(c)).ToArray()); }
 
+#if NETCOREAPP
+    public static byte[] Key(string password, byte[] salt) { return Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(Plain(password)), salt, Rounds, HashAlgorithmName.SHA256, Size); }
+#else
     [DllImport("bcrypt", CharSet = CharSet.Unicode)] static extern int BCryptOpenAlgorithmProvider(out IntPtr algorithm, string id, string by, int flags);
     [DllImport("bcrypt")] static extern int BCryptCloseAlgorithmProvider(IntPtr algorithm, int flags);
     [DllImport("bcrypt")] static extern int BCryptDeriveKeyPBKDF2(IntPtr algorithm, byte[] password, int size, byte[] salt, int saltSize, ulong rounds, byte[] key, int keySize, int flags);
@@ -60,6 +63,7 @@ static class Handshake
     }
 
     public static byte[] Slow(string password, byte[] salt) { using (var k = new Rfc2898DeriveBytes(Encoding.UTF8.GetBytes(Plain(password)), salt, Rounds, HashAlgorithmName.SHA256)) return k.GetBytes(Size); }
+#endif
 
     public static byte[] Proof(byte[] key, string side, byte[] guest, byte[] host, byte[] certificate)
     {

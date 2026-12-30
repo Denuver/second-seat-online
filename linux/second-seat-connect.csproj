@@ -1,0 +1,15 @@
+<!-- The friend's program for Linux. What happens between the ID and the game is the same code as on Windows; only the window is another one.
+     dotnet publish linux -c Release -r linux-x64 -o out      one file that needs nothing but Moonlight, which it fetches by itself -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-connect</AssemblyName><Version>0.9.1</Version><Product>Second seat</Product><Company>second-seat contributors</Company>
+    <Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultItems>false</EnableDefaultItems><InvariantGlobalization>true</InvariantGlobalization><PredefinedCulturesOnly>false</PredefinedCulturesOnly><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- HttpWebRequest is shared with Windows, where nothing newer comes with the system -->
+    <NoWarn>$(NoWarn);SYSLIB0014;CS0649</NoWarn><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''"><SelfContained>true</SelfContained><PublishSingleFile>true</PublishSingleFile><PublishTrimmed>true</PublishTrimmed><EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><DebugType>none</DebugType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" /><Compile Include="../client/Caller.cs;../client/Road.cs;../client/Session.cs;../src/Handshake.cs;../src/Line.cs;../src/Fetch.cs;../src/Lang.cs" />
+    <EmbeddedResource Include="page.html" LogicalName="page.html" /><EmbeddedResource Include="../src/lang/en.txt" LogicalName="en.txt" /><EmbeddedResource Include="../src/lang/ru.txt" LogicalName="ru.txt" />
+  </ItemGroup>
+</Project>

@@ -158,7 +158,9 @@ Radmin нужен, чтобы программы нашли друг друга 
 | Файл | Что делает |
 |---|---|
 | `Handshake.cs`, `SeatGate.cs`, `client\Caller.cs` | ID, пароль, дверь для друга |
-| `client\Connect.cs` | Программа друга: сама знакомит Moonlight с вашим ПК и запускает его |
+| `client\Session.cs` | Что происходит между ID и игрой: знакомит Moonlight с вашим ПК и запускает его. Общий код для Windows и Linux |
+| `client\Connect.cs` | Окно программы друга на Windows |
+| `linux\` | Программа друга для Linux: страница в браузере и терминал, сборка `pack.sh`, тесты `test\` |
 | `Line.cs`, `client\Road.cs`, `LineHost` в `SeatOnline.cs` | Линия: шифрование, выбор дороги, замер скорости, обход Mullvad |
 | `Frames.cs`, `Pads.cs` | Лимит кадров в драйвере NVIDIA, геймпад друга |
 | `Update.cs`, `sign.ps1` | Обновление программы друга и подписи |

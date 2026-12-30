@@ -8,12 +8,17 @@ using System.Security.Cryptography;
 // Programs of other people that ours need. The version is fixed together with the checksum: a changed file is refused, wherever it came from.
 class Package
 {
-    public string Name, Url, Sum, Main, Home; public long Size; public DateTime Chosen = new DateTime(2026, 12, 30); public string[] Skip = new string[0];
+    public string Name, Url, Sum, Main, Home; public long Size; public DateTime Chosen = new DateTime(2026, 12, 30); public string[] Skip = new string[0]; public bool Whole; /* the file itself is the program, not an archive */
 
     public static readonly Package Sunshine = new Package { Name = "Sunshine", Home = "LizardByte/Sunshine", Main = "sunshine.exe", Size = 38060196, Sum = "233008e46f4c0e501a586cbfd6c4fd4a4c0d414a0b5fc7f13c070eb92ec3824b", Skip = new[] { "scripts", "tools" },
         Url = "https://github.com/LizardByte/Sunshine/releases/download/v2026.914.233613/Sunshine-Windows-AMD64-lite.zip" };
+#if NETCOREAPP
+    public static readonly Package Moonlight = new Package { Name = "Moonlight", Home = "moonlight-stream/moonlight-qt", Main = "Moonlight.AppImage", Size = 54032888, Sum = "787b0dcbd42ae90620e76fb8d77d7c441ba6473a91c2d7fc3a0fc2466f992437", Whole = true,
+        Url = "https://github.com/moonlight-stream/moonlight-qt/releases/download/v6.2.0/Moonlight-6.2.0-x86_64.AppImage" };
+#else
     public static readonly Package Moonlight = new Package { Name = "Moonlight", Home = "moonlight-stream/moonlight-qt", Main = "Moonlight.exe", Size = 37242232, Sum = "6f91d268b41ed5ca8066d9d7578dc403b8db190991ff48f00b1700465f8f7ebf",
         Url = "https://github.com/moonlight-stream/moonlight-qt/releases/download/v6.2.0/MoonlightPortable-x64-6.2.0.zip" };
+#endif
 }
 
 static class Fetch
@@ -34,7 +39,7 @@ static class Fetch
             using (var zip = new FileStream(part + ".zip", FileMode.Create, FileAccess.ReadWrite, FileShare.None, 1 << 16, FileOptions.DeleteOnClose))
             {
                 Load(p, zip, tell); zip.Position = 0; string sum; using (var sha = SHA256.Create()) sum = string.Concat(sha.ComputeHash(zip).Select(b => b.ToString("x2")));
-                if (sum != p.Sum) throw new IOException(p.Name + ": скачался не тот файл, который опубликован. Ничего не установлено."); zip.Position = 0; Unpack(p, zip, part);
+                if (sum != p.Sum) throw new IOException(p.Name + ": скачался не тот файл, который опубликован. Ничего не установлено."); zip.Position = 0; if (p.Whole) using (var to = File.Create(Path.Combine(part, p.Main))) zip.CopyTo(to); else Unpack(p, zip, part);
             }
             File.WriteAllText(Path.Combine(part, Mark), p.Sum); if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.Move(part, folder);
         }

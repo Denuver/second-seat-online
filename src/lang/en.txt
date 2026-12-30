@@ -972,3 +972,34 @@ Type a password. Windows does not let such an account in without one.
 
 Готово. Значок с двумя мониторами возле часов (или под стрелкой ^) открывает и закрывает второе место.
 Done. The icon with two monitors next to the clock (or under the arrow ^) opens and closes the second seat.
+
+# The friend's program on Linux
+Готовый Moonlight есть только для Linux x86_64. Укажите свой в переменной SECOND_SEAT_MOONLIGHT.
+A ready-made Moonlight exists only for Linux x86_64. Name your own in the variable SECOND_SEAT_MOONLIGHT.
+
+Первый запуск: скачиваю Moonlight, 54 МБ
+First start: downloading Moonlight, 54 MB
+
+Распаковываю Moonlight
+Unpacking Moonlight
+
+Moonlight не распаковался. Хватает ли места на диске?
+Moonlight could not be unpacked. Is there enough space on the disk?
+
+У друга версия {0}, у вас {1}. Новая для Linux: {2}
+Your friend has version {0}, you have {1}. The new one for Linux: {2}
+
+Добавить в меню приложений
+Add to the applications menu
+
+Добавлено в меню приложений
+Added to the applications menu
+
+Закрыть программу
+Close the program
+
+Программа закрыта, вкладку можно закрыть.
+The program is closed, you can close this tab.
+
+Если браузер не открылся, откройте этот адрес сами:
+If the browser did not open, open this address yourself:

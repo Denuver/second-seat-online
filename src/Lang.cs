@@ -6,7 +6,9 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading;
+#if !NETCOREAPP
 using Microsoft.Win32;
+#endif
 
 // The language of the windows. The texts in the code are Russian; what a person sees goes through T at the moment it is shown. So the service and the friend's
 // program can go on sending each other the same words as before, and each side reads them in its own language.
@@ -21,7 +23,16 @@ static class Lang
 
     // English until somebody chooses.
     public static string Now { get { if (now == null) Set(Saved); return now; } }
+#if NETCOREAPP
+    // Where the friend's program on Linux keeps its things: ~/.local/share/SecondSeat, unless the variable names another folder.
+    public static readonly string Data = Path.Combine(Environment.GetEnvironmentVariable("SECOND_SEAT_HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SecondSeat");
+    static string Place { get { return Path.Combine(Data, "language.txt"); } }
+    static string Saved { get { try { var v = File.ReadAllText(Place).Trim(); return All.Contains(v) ? v : All[0]; } catch (IOException) { return All[0]; } catch (UnauthorizedAccessException) { return All[0]; } } }
+    static void Save(string language) { try { Directory.CreateDirectory(Path.GetDirectoryName(Place)); File.WriteAllText(Place, language); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+#else
     static string Saved { get { using (var k = Registry.CurrentUser.OpenSubKey(Key)) { var v = k == null ? null : k.GetValue(Value) as string; return All.Contains(v) ? v : All[0]; } } }
+    static void Save(string language) { using (var k = Registry.CurrentUser.CreateSubKey(Key)) k.SetValue(Value, language); }
+#endif
 
     public static void Set(string language)
     {
@@ -32,7 +43,7 @@ static class Lang
         if (!first && Changed != null) Changed();
     }
 
-    public static void Choose(string language) { using (var k = Registry.CurrentUser.CreateSubKey(Key)) k.SetValue(Value, language); Set(language); }
+    public static void Choose(string language) { Save(language); Set(language); }
     // Another window of the same person may have changed it.
     public static void Again() { Set(Saved); }
 

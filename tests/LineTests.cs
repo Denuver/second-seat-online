@@ -115,6 +115,28 @@ static class LineTests
     static void Is(bool ok) { Is(ok, "the friend's own list is only added to"); }
 
     // Everything at once: two programs of the friend, the host's end, a bad internet in between and a Sunshine that only echoes.
+    // The friend's program for Linux, built with .NET, against the host as it runs on Windows. SEAT_LINUX: second-seat-connect.dll, SEAT_LINUX_MOON: second-seat-test.exe, see linux\\test.
+    public static void Linux()
+    {
+        string dll = Environment.GetEnvironmentVariable("SEAT_LINUX"), moon = Environment.GetEnvironmentVariable("SEAT_LINUX_MOON"); if (dll == null || moon == null) { Console.WriteLine("    the program for Linux is not built, its test is left out"); return; }
+        const int Port = 48900, Door = 47971; var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "seat-linux-" + Guid.NewGuid().ToString("N").Substring(0, 8)); System.IO.Directory.CreateDirectory(root + @"\moon"); System.IO.Directory.CreateDirectory(root + @"\home\SecondSeat\moonlight"); Line.Sunshine = IPAddress.Parse("127.0.0.2"); var echo = new List<Socket>(); LineHost host = null;
+        try
+        {
+            foreach (var p in new[] { Port + 9, Port + 10, Port + 11 }) { var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 1 << 20 }; s.IOControl(-1744830452, new byte[4], null); s.Bind(new IPEndPoint(Line.Sunshine, p)); echo.Add(s); new Thread(() => { var b = new byte[2048]; while (true) { EndPoint f = new IPEndPoint(IPAddress.Any, 0); try { int n = s.ReceiveFrom(b, ref f); s.SendTo(b, n, SocketFlags.None, f); } catch (SocketException) { } catch (ObjectDisposedException) { return; } } }) { IsBackground = true }.Start(); }
+            using (var paper = (System.Security.Cryptography.X509Certificates.X509Certificate2)typeof(SeatGate).GetMethod("Paper", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null))
+            {
+                System.IO.File.WriteAllText(root + @"\moon\shows.txt", @"-----BEGIN CERTIFICATE-----\n" + Convert.ToBase64String(paper.RawData) + @"\n-----END CERTIFICATE-----\n"); var password = Handshake.NewPassword(); string tongue = null; host = new LineHost(new RemoteConfig { port = Port }, (w, m) => { }, x => { }) { Port = 0, Outside = s => null };
+                var welcome = "{\"port\":" + Port + ",\"app\":\"Second seat\",\"size\":\"1280x720\",\"fps\":60,\"kbps\":8000,\"seal\":\"" + Handshake.Seal(paper.RawData) + "\",\"line\":1,\"program\":\"0.9.0.0\"}";
+                using (new SeatGate(Door, password, () => welcome, (w, pin, name) => true, (w, came) => { }, x => { }, host.Answer) { Speaks = l => tongue = l })
+                {
+                    var go = new ProcessStartInfo("dotnet", "\"" + dll + "\" --text " + SeatId.Of(IPAddress.Loopback).Replace(" ", "")) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 }; go.EnvironmentVariables["SECOND_SEAT_HOME"] = root + @"\home"; go.EnvironmentVariables["SECOND_SEAT_DOOR"] = Door.ToString(); go.EnvironmentVariables["SECOND_SEAT_MOONLIGHT"] = moon; go.EnvironmentVariables["FAKE_MOONLIGHT"] = root + @"\moon";
+                    using (var p = Process.Start(go)) { p.StandardInput.WriteLine(password); var said = p.StandardOutput.ReadToEndAsync(); var bad = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(40000)) p.Kill(); var log = System.IO.File.Exists(root + @"\moon\log.txt") ? System.IO.File.ReadAllLines(root + @"\moon\log.txt") : new string[0]; Is(p.ExitCode == 0 && log.Length == 3 && log[1].StartsWith("stream 127.0.0.1:" + Port), "the program for Linux gets in at the host on Windows" + (p.ExitCode == 0 ? "" : ": " + said.Result + bad.Result)); var came = int.Parse(log[2].Split(' ')[1]); Is(came >= 1190, "and both read each other's sealed packets: " + came + " of 1200"); Is(tongue == "en" && said.Result.Contains("picture 720p"), "the rest is understood as well"); }
+                }
+            }
+        }
+        finally { if (host != null) host.Cut(); foreach (var s in echo) s.Dispose(); Line.Sunshine = IPAddress.Loopback; System.IO.Directory.Delete(root, true); }
+    }
+
     public static void Road()
     {
         Vpn(); Is(Net.Outside("8.8.8.8:5000,192.168.1.1:80,10.0.0.1:5000").Count == 1 && Net.Outside("127.0.0.1:5000,224.0.0.1:5000,8.8.8.8:53").Count == 0 && Net.Outside("x,1.2.3:5,999.1.1.1:5000,,8.8.8.8:99999").Count == 0 && Net.Outside(null).Count == 0 && Net.Outside("26.1.2.3:5000").Count == (Net.Networks().Any(n => n.StartsWith("26.")) ? 0 : 1), "the host does not knock on doors at home on the guest's word");

@@ -43,7 +43,11 @@ class SeatGate : IDisposable
 
     static X509Certificate2 Paper()
     {
+#if NETCOREAPP // only for the tests of the friend's program on Linux
+        using (var rsa = RSA.Create(2048))
+#else
         using (var rsa = new RSACng(2048))
+#endif
         {
             var ask = new CertificateRequest("CN=second-seat", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
             using (var made = ask.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1))) return new X509Certificate2(made.Export(X509ContentType.Pfx, "x"), "x");

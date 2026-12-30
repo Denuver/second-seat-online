@@ -15,7 +15,7 @@ static class Relay
     // relay <port of the first program> <STUN servers by address>
     public static void Run(string[] a)
     {
-        var main = new IPEndPoint(IPAddress.Loopback, int.Parse(a[1])); Line.StayAwake(); Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High; var outer = Line.Outer(0); var inner = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 4 << 20, SendBufferSize = 4 << 20 }; inner.IOControl(-1744830452, new byte[4], null); inner.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+        var main = new IPEndPoint(IPAddress.Loopback, int.Parse(a[1])); Line.StayAwake(); try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High; } catch (System.ComponentModel.Win32Exception) { /* Linux gives that only to the administrator */ } var outer = Line.Outer(0); var inner = Line.Open(IPAddress.Loopback, 0);
         var seen = Stun.Ask(outer, a.Skip(2), 1500); Console.Out.WriteLine("at " + (seen == null ? "none" : seen.ToString()) + " " + ((IPEndPoint)inner.LocalEndPoint).Port); Console.Out.Flush(); IPEndPoint to = null; var line = Console.In.ReadLine(); if (line == null || !line.StartsWith("to ") || (to = Road.Place(line.Substring(3))) == null) return;
         Carry(inner, f => f.Equals(main), outer, to); Carry(outer, f => f.Address.Equals(to.Address), inner, main); while (Console.In.ReadLine() != null) { } // the first program has gone
     }
@@ -29,8 +29,18 @@ static class Relay
 // The VPN on the friend's PC. Everything goes through its own command line program, and only what the friend has agreed to.
 static class Mullvad
 {
+#if NETCOREAPP
+    public static string Cli = "/usr/bin/mullvad";
+#else
     public static string Cli = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Mullvad VPN\resources\mullvad.exe");
+#endif
     public static bool Here { get { return File.Exists(Cli); } }
+#if NETCOREAPP
+    // On Linux Mullvad has a program of its own that starts others past the tunnel, so nothing has to be written into its settings.
+    public const string Starter = "/usr/bin/mullvad-exclude"; public static string Words { get { return "\"" + Environment.ProcessPath + "\" "; } }
+#else
+    public const string Words = "";
+#endif
 
     static string Say(string arguments, out int code)
     {
@@ -77,9 +87,9 @@ class Road : IDisposable
     {
         var road = new Road(); Socket outer = null, side = null; try
         {
-            outer = Line.Outer(0); var servers = Stun.Servers; var mine = new List<IPEndPoint>(); Func<IPEndPoint> past = () => null; if (direct != null) { side = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 4 << 20, SendBufferSize = 4 << 20 }; side.IOControl(-1744830452, new byte[4], null); side.Bind(new IPEndPoint(IPAddress.Loopback, 0)); }
+            outer = Line.Outer(0); var servers = Stun.Servers; var mine = new List<IPEndPoint>(); Func<IPEndPoint> past = () => null; if (direct != null) side = Line.Open(IPAddress.Loopback, 0);
             // Outside the tunnel names are not looked up reliably, so the second program gets addresses.
-            IPEndPoint door = null, there = null; Thread second = null; if (direct != null) { second = new Thread(() => { try { var known = servers.AsParallel().Select(s => { try { var two = s.Split(':'); var a = Dns.GetHostAddresses(two[0]).FirstOrDefault(i => i.AddressFamily == AddressFamily.InterNetwork); return a == null ? null : a + ":" + two[1]; } catch (SocketException) { return null; } }).Where(s => s != null).ToList(); road.relay = Process.Start(new ProcessStartInfo(direct, "relay " + ((IPEndPoint)side.LocalEndPoint).Port + " " + string.Join(" ", known)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true }); var said = road.relay.StandardOutput.ReadLineAsync(); if (!said.Wait(6000) || said.Result == null) return; var m = Regex.Match(said.Result, @"\Aat (\S+) (\d+)\z"); if (!m.Success) return; there = Place(m.Groups[1].Value); door = new IPEndPoint(IPAddress.Loopback, int.Parse(m.Groups[2].Value)); } catch (System.ComponentModel.Win32Exception e) { note("past the VPN: " + e.Message); } catch (AggregateException e) { note("past the VPN: " + e.InnerException.Message); } }); second.Start(); }
+            IPEndPoint door = null, there = null; Thread second = null; if (direct != null) { second = new Thread(() => { try { var known = servers.AsParallel().Select(s => { try { var two = s.Split(':'); var a = Dns.GetHostAddresses(two[0]).FirstOrDefault(i => i.AddressFamily == AddressFamily.InterNetwork); return a == null ? null : a + ":" + two[1]; } catch (SocketException) { return null; } }).Where(s => s != null).ToList(); road.relay = Process.Start(new ProcessStartInfo(direct, Mullvad.Words + "relay " + ((IPEndPoint)side.LocalEndPoint).Port + " " + string.Join(" ", known)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true }); var said = road.relay.StandardOutput.ReadLineAsync(); if (!said.Wait(6000) || said.Result == null) return; var m = Regex.Match(said.Result, @"\Aat (\S+) (\d+)\z"); if (!m.Success) return; there = Place(m.Groups[1].Value); door = new IPEndPoint(IPAddress.Loopback, int.Parse(m.Groups[2].Value)); } catch (System.ComponentModel.Win32Exception e) { note("past the VPN: " + e.Message); } catch (AggregateException e) { note("past the VPN: " + e.InnerException.Message); } }); second.Start(); }
             var seen = Stun.Ask(outer, servers, 1500); if (seen != null) mine.Add(seen); if (second != null) second.Join(8000); if (there != null) mine.Add(there); note("seen from outside " + mine.Count + " times"); var answer = ask("line " + string.Join(",", mine)); var a1 = Regex.Match(answer ?? "", @"\Aline ([A-Za-z0-9+/=]{44}) (\d{1,5}) (\S+)\z"); if (!a1.Success) { note("the host has no line: " + answer); road.Dispose(); outer.Dispose(); if (side != null) side.Dispose(); return null; }
             var secret = Convert.FromBase64String(a1.Groups[1].Value); var port = int.Parse(a1.Groups[2].Value); var outside = Place(a1.Groups[3].Value); road.Line = new Line(false, secret, outer, h.Port, note); outer = null; road.Line.Add("через общую сеть", null, new IPEndPoint(host, port)); if (outside != null) road.Line.Add(vpn ? "напрямую через VPN" : "напрямую", null, outside);
             if (door != null && outside != null) { road.relay.StandardInput.WriteLine("to " + outside); road.relay.StandardInput.Flush(); road.Line.Add("напрямую, мимо VPN", side, door); side = null; } else if (side != null) { side.Dispose(); side = null; }

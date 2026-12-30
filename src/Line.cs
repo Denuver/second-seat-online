@@ -14,6 +14,30 @@ using System.Threading;
 // The number of the packet is hidden too, so there is nothing constant in it to recognise the traffic by. One object per thread.
 class Sealer : IDisposable
 {
+    public const int Head = 16, Proof = 16, Over = Head + Proof, Most = 2048 - Over; public readonly byte[] B = new byte[2048]; readonly byte[] nonce = new byte[12];
+    static byte[] Derive(byte[] secret, string what) { using (var h = new HMACSHA256(secret)) return h.ComputeHash(Encoding.ASCII.GetBytes("second-seat/line/1/" + what)); }
+#if NETCOREAPP
+    // The same packets with what .NET brings along for Linux.
+    readonly AesGcm body; readonly Aes head; readonly ICryptoTransform hide, show; readonly byte[] block = new byte[Head];
+    public Sealer(byte[] secret, string way) { body = new AesGcm(Derive(secret, way + " body"), Proof); head = Aes.Create(); head.Mode = CipherMode.ECB; head.Padding = PaddingMode.None; head.Key = Derive(secret, way + " head"); hide = head.CreateEncryptor(); show = head.CreateDecryptor(); }
+    void About(ulong number) { for (int i = 0; i < 8; i++) nonce[4 + i] = (byte)(number >> 8 * i); }
+
+    // The content lies in B from Head on. Returns how many bytes of B to send. A number must never be used twice.
+    public int Close(ulong number, int size)
+    {
+        if (size < 0 || size > Most) throw new ArgumentOutOfRangeException("size"); About(number); var text = B.AsSpan(Head, size); body.Encrypt(nonce, text, text, B.AsSpan(Head + size, Proof));
+        for (int k = 0; k < 8; k++) { B[k] = (byte)(number >> 8 * k); B[8 + k] = 0; } hide.TransformBlock(B, 0, Head, block, 0); Buffer.BlockCopy(block, 0, B, 0, Head); return size + Over;
+    }
+
+    // B holds a packet from the network. -1: not one of ours, or changed on the way
+    public int Open(int total, out ulong number)
+    {
+        number = 0; if (total < Over || total > B.Length) return -1; show.TransformBlock(B, 0, Head, block, 0); for (int k = 8; k < 16; k++) if (block[k] != 0) return -1; for (int k = 7; k >= 0; k--) number = number << 8 | block[k];
+        int size = total - Over; About(number); var text = B.AsSpan(Head, size); try { body.Decrypt(nonce, text, B.AsSpan(Head + size, Proof), text); return size; } catch (CryptographicException) { return -1; }
+    }
+
+    public void Dispose() { body.Dispose(); hide.Dispose(); show.Dispose(); head.Dispose(); }
+#else
     [StructLayout(LayoutKind.Sequential)] struct Info { public int Size, Version; public IntPtr Nonce; public int NonceSize; public IntPtr Data; public int DataSize; public IntPtr Proof; public int ProofSize; public IntPtr Mac; public int MacSize, Aad; public long Length; public int Flags; }
     [DllImport("bcrypt", CharSet = CharSet.Unicode)] static extern int BCryptOpenAlgorithmProvider(out IntPtr algorithm, string id, string by, int flags);
     [DllImport("bcrypt", CharSet = CharSet.Unicode)] static extern int BCryptSetProperty(IntPtr o, string name, byte[] value, int size, int flags);
@@ -25,15 +49,13 @@ class Sealer : IDisposable
     [DllImport("bcrypt")] static extern int BCryptDestroyKey(IntPtr key);
     [DllImport("bcrypt")] static extern int BCryptCloseAlgorithmProvider(IntPtr algorithm, int flags);
 
-    public const int Head = 16, Proof = 16, Over = Head + Proof, Most = 2048 - Over;
-    public readonly byte[] B = new byte[2048]; readonly byte[] nonce = new byte[12]; readonly GCHandle b, n; IntPtr gcm, ecb, body, head;
+    readonly GCHandle b, n; IntPtr gcm, ecb, body, head;
 
     public Sealer(byte[] secret, string way)
     {
         b = GCHandle.Alloc(B, GCHandleType.Pinned); n = GCHandle.Alloc(nonce, GCHandleType.Pinned); body = Key(ref gcm, "ChainingModeGCM", Derive(secret, way + " body")); head = Key(ref ecb, "ChainingModeECB", Derive(secret, way + " head"));
     }
 
-    static byte[] Derive(byte[] secret, string what) { using (var h = new HMACSHA256(secret)) return h.ComputeHash(Encoding.ASCII.GetBytes("second-seat/line/1/" + what)); }
     static void Check(int status) { if (status != 0) throw new CryptographicException("bcrypt " + status.ToString("x8")); }
     static IntPtr Key(ref IntPtr algorithm, string mode, byte[] secret) { IntPtr k; Check(BCryptOpenAlgorithmProvider(out algorithm, "AES", null, 0)); var m = Encoding.Unicode.GetBytes(mode + "\0"); Check(BCryptSetProperty(algorithm, "ChainingMode", m, m.Length, 0)); Check(BCryptGenerateSymmetricKey(algorithm, out k, IntPtr.Zero, 0, secret, secret.Length, 0)); return k; }
 
@@ -54,6 +76,7 @@ class Sealer : IDisposable
     }
 
     public void Dispose() { if (body == IntPtr.Zero) return; BCryptDestroyKey(body); BCryptDestroyKey(head); BCryptCloseAlgorithmProvider(gcm, 0); BCryptCloseAlgorithmProvider(ecb, 0); body = head = IntPtr.Zero; b.Free(); n.Free(); }
+#endif
 }
 
 // Lets every number through once. Things sent twice on purpose and things recorded by a stranger end here.
@@ -130,6 +153,10 @@ class Line : IDisposable
     readonly bool host; readonly byte[] secret; readonly Action<string> note; readonly int port; readonly Socket[] inner = new Socket[3]; readonly EndPoint[] game = new EndPoint[3]; readonly Socket outer; readonly List<Way> ways = new List<Way>(); readonly Once once = new Once(); readonly Queue<KeyValuePair<long, byte[]>> again = new Queue<KeyValuePair<long, byte[]>>(); readonly AutoResetEvent more = new AutoResetEvent(false);
     long number; volatile bool over; volatile Way best; IPEndPoint asked; HashSet<IPAddress> friends = new HashSet<IPAddress>(); readonly object filling = new object(); int fillId, fillGot, fillTotal; long fillFirst, fillLast; double fillStart, fillLeast, fillEnd; long lastFresh, lastLost; public readonly Quality Now = new Quality(); volatile bool bursting;
 
+#if NETCOREAPP
+    static void timeBeginPeriod(int ms) { } static void timeEndPeriod(int ms) { } public static void StayAwake() { } // Linux keeps time well by itself
+    static void Deaf(Socket s) { }
+#else
     [DllImport("winmm")] static extern int timeBeginPeriod(int ms);
     [DllImport("winmm")] static extern int timeEndPeriod(int ms);
     [StructLayout(LayoutKind.Sequential)] struct Throttling { public uint Version, Control, State; }
@@ -139,9 +166,13 @@ class Line : IDisposable
     // Windows slows down programs whose window is covered, and ours lies behind the game. Not this one, please: neither the processor nor the clock.
     public static void StayAwake() { const int PowerThrottling = 4; const uint Speed = 1, Clock = 4; var t = new Throttling { Version = 1, Control = Speed | Clock }; if (!SetProcessInformation(GetCurrentProcess(), PowerThrottling, ref t, 12)) { t.Control = Speed; SetProcessInformation(GetCurrentProcess(), PowerThrottling, ref t, 12); } }
 
-    static Socket Open(IPAddress at, int port)
+    // Otherwise "nobody listens there yet" would break the socket.
+    static void Deaf(Socket s) { const int NoResets = -1744830452; s.IOControl(NoResets, new byte[] { 0, 0, 0, 0 }, null); }
+#endif
+
+    public static Socket Open(IPAddress at, int port)
     {
-        var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 4 << 20, SendBufferSize = 4 << 20 }; const int NoResets = -1744830452; s.IOControl(NoResets, new byte[] { 0, 0, 0, 0 }, null); // otherwise "nobody listens there yet" would break the socket
+        var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 4 << 20, SendBufferSize = 4 << 20 }; Deaf(s);
         try { s.Bind(new IPEndPoint(at, port)); return s; } catch { s.Dispose(); throw; }
     }
 

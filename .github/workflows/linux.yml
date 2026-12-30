@@ -1,0 +1,50 @@
+# Builds the friend's program for Linux on an old system, so that it runs on newer ones, and tries it on several.
+name: Linux
+on:
+  push:
+    branches: [main, linux]
+    paths: ['linux/**', 'client/**', 'src/**', '.github/workflows/linux.yml']
+  pull_request:
+    paths: ['linux/**', 'client/**', 'src/**', '.github/workflows/linux.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: sh linux/pack.sh
+      - run: dotnet publish linux/test/test.csproj -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o out/test && tar -C out -czf out/test.tar.gz test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: out/*.tar.gz
+          if-no-files-found: error
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'debian:12', 'fedora:latest', 'archlinux:latest', 'opensuse/tumbleweed:latest']
+    container: ${{ matrix.image }}
+    steps:
+      - name: What a desktop has anyway
+        run: |
+          if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ca-certificates openssl libstdc++6 tar gzip libegl1 libgl1 libopengl0 libfontconfig1 libxkbcommon0 libdbus-1-3 libx11-xcb1 libdrm2
+          elif command -v dnf; then dnf install -y -q ca-certificates openssl-libs libstdc++ tar gzip mesa-libEGL mesa-libGL libglvnd-opengl fontconfig libxkbcommon dbus-libs libX11-xcb libdrm
+          elif command -v pacman; then pacman -Syu --noconfirm --needed ca-certificates openssl gcc-libs tar gzip mesa libglvnd fontconfig libxkbcommon dbus libx11 libdrm
+          else zypper -n install ca-certificates-mozilla libopenssl3 libstdc++6 tar gzip Mesa-libEGL1 Mesa-libGL1 libOpenGL0 fontconfig libxkbcommon0 libdbus-1-3 libX11-xcb1 libdrm2; fi
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux
+      - run: |
+          tar xzf second-seat-connect-linux-x64.tar.gz && tar xzf test.tar.gz && ./second-seat/second-seat-connect --version
+          HOME=$PWD/person ./second-seat/second-seat-connect --menu && cat person/.local/share/applications/second-seat.desktop && ls -ld person/.local/share/SecondSeat
+          ./test/second-seat-test second-seat/second-seat-connect --moonlight

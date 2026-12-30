@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Second seat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2336d399' d='M14 15h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V19a4 4 0 0 1 4-4zM26 43h12v5H26zM20 48h24v4H20z'/%3E%3C/svg%3E">
+<style nonce="NONCE">
+:root{--bg:#0e1217;--card:#161c24;--raised:#1f2731;--over:#2a3441;--line:#27313d;--text:#eaf0f6;--muted:#93a2b2;--accent:#36d399;--accent-over:#5be3b1;--on:#05241a;--danger:#ff8089;--warn:#f6c453}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 90% at 75% 10%,#16303a 0,#101820 45%,#0b0f14 100%) fixed;color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",Cantarell,"Noto Sans",Ubuntu,"DejaVu Sans",sans-serif}
+main{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:30px 34px 26px;box-shadow:0 24px 70px #0008}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:27px;font-weight:600;line-height:1.2;margin:20px 0 6px}p{margin:0}.note{color:var(--muted);font-size:14px}
+label{display:block;margin:18px 0 6px;font-size:14px}
+input{width:100%;padding:11px 14px;border-radius:9px;border:1.5px solid var(--over);background:var(--bg);color:var(--text);font:20px "Cascadia Mono","JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;letter-spacing:.02em}
+input::placeholder{color:#5e6d7d}input:focus{outline:none;border-color:var(--accent)}input:disabled{opacity:.55}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--over);border-radius:8px;padding:7px 14px;cursor:pointer}button:hover{background:var(--over)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.main{width:100%;margin-top:22px;padding:13px;font-size:16px;font-weight:600;color:var(--on);background:var(--accent);border:0;border-radius:10px}.main:hover{background:var(--accent-over)}
+#said{min-height:44px;margin-top:16px;white-space:pre-line;font-size:14px;color:var(--muted);overflow-wrap:anywhere}#said.bad{color:var(--danger)}
+.rail{height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin:8px 0 14px}.rail i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+.pick{display:flex;border:1px solid var(--line);border-radius:8px;padding:2px}.pick button{border:0;background:none;color:var(--muted);padding:5px 11px;border-radius:6px;font-size:14px}.pick button[aria-pressed=true]{background:var(--over);color:var(--text)}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.more button{font-size:13px;padding:5px 11px}
+#newer{margin-top:16px;padding:10px 14px;border:1px solid #5a4720;background:#2b2416;color:var(--warn);border-radius:9px;font-size:14px;overflow-wrap:anywhere}
+dialog{max-width:480px;background:var(--bg);color:var(--text);border:1px solid var(--over);border-radius:14px;padding:24px 28px}dialog::backdrop{background:#0009}dialog h2{margin:0 0 10px;font-size:20px;font-weight:600}dialog p{color:var(--muted);white-space:pre-line;margin-bottom:22px;font-size:14px}dialog .main{width:auto;margin:0;padding:10px 18px;font-size:14px}dialog div{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<main id="all">
+  <div class="top"><svg width="80" height="44" viewBox="0 0 60 33" aria-hidden="true"><path fill="#2a3441" d="M3 1h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3zM10 20h8v4h-8zM6 24h16v3H6z"/><path fill="#36d399" d="M35 1h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H35a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3zM42 20h8v4h-8zM38 24h16v3H38z"/><path fill="#05241a" d="M43 6l8 4.5-8 4.5z"/></svg>
+    <div class="pick" role="group" aria-label="Language"><button type="button" data-to="en">EN</button><button type="button" data-to="ru">RU</button></div></div>
+  <h1 data-label="0"></h1><p class="note" data-label="1"></p>
+  <label for="id">ID</label><input id="id" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="000 000 000 00">
+  <label for="password" data-label="2"></label><input id="password" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX">
+  <button class="main" id="go" type="button" data-label="3"></button>
+  <p id="said" role="status" aria-live="polite"></p><div class="rail" id="rail" hidden><i id="bar"></i></div>
+  <p class="note" data-label="4"></p><p id="newer" hidden></p>
+  <div class="more"><button type="button" id="road" hidden></button><button type="button" id="menu" data-label="5"></button><button type="button" id="quit" data-label="6"></button></div>
+</main>
+<dialog id="ask"><h2 id="ask-title"></h2><p id="ask-body"></p><div><button type="button" class="main" id="yes"></button><button type="button" id="no"></button></div></dialog>
+<script nonce="NONCE">
+const $ = id => document.getElementById(id), id = $('id'), password = $('password'), ask = $('ask');
+let gone = false, number = '', shut = '';
+const send = (where, what) => fetch(where, { method: 'POST', headers: { 'X-Seat': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(what || {}) }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
+// Puts the gaps where they belong while somebody is typing, and leaves the cursor after the same letter.
+function shape(box, keep, group, most, gap) {
+  const plain = t => t.toUpperCase().replace(keep, ''), before = plain(box.value.slice(0, box.selectionStart)).length, now = plain(box.value).slice(0, most).replace(new RegExp(`(.{${group}})(?=.)`, 'g'), '$1' + gap);
+  if (now === box.value) return; box.value = now; let at = 0, left = Math.min(before, most); while (at < now.length && left > 0) if (now[at++] !== gap) left--; box.setSelectionRange(at, at);
+}
+const shapes = () => { shape(id, /[^0-9]/g, 3, 11, ' '); shape(password, /[^A-Z0-9]/g, 4, 12, '-'); };
+id.addEventListener('input', shapes); password.addEventListener('input', shapes);
+for (const box of [id, password]) {
+  box.addEventListener('paste', async e => { const text = (e.clipboardData || window.clipboardData).getData('text'); if (text.length < 20) return; e.preventDefault(); const both = await send('/paste', { text }); if (both.id) { id.value = both.id; password.value = both.password; } else box.setRangeText(text, box.selectionStart, box.selectionEnd, 'end'); shapes(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter') play(); });
+}
+function play() { if ($('go').disabled) return; $('go').disabled = true; send('/play', { id: id.value, password: password.value }).then(() => setTimeout(look, 150)); }
+$('go').onclick = play; $('road').onclick = () => send('/road'); $('quit').onclick = () => send('/quit').then(end); $('menu').onclick = () => send('/menu').then(() => { $('menu').disabled = true; $('menu').textContent += ' ✓'; });
+$('yes').onclick = () => { send('/answer', { say: '1', number }); ask.close(); }; $('no').onclick = () => { send('/answer', { say: '2', number }); ask.close(); }; ask.addEventListener('cancel', e => e.preventDefault());
+for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => send('/language', { to: b.dataset.to }).then(look);
+
+function end() { gone = true; ask.open && ask.close(); $('all').innerHTML = ''; const p = document.createElement('p'); p.textContent = shut; $('all').append(p); }
+function draw(s) {
+  document.documentElement.lang = s.lang; shut = s.labels[7]; for (const e of document.querySelectorAll('[data-label]')) if (!(e.id === 'menu' && e.disabled)) e.textContent = s.labels[e.dataset.label];
+  for (const b of document.querySelectorAll('[data-to]')) b.setAttribute('aria-pressed', b.dataset.to === s.lang);
+  if ($('said').textContent !== s.said) $('said').textContent = s.said; $('said').className = s.bad ? 'bad' : ''; $('rail').hidden = s.percent < 0; $('bar').style.width = Math.max(0, s.percent) + '%';
+  for (const e of [id, password, $('go'), $('road')]) e.disabled = s.busy; $('road').hidden = !s.road; $('road').textContent = s.road; $('newer').hidden = !s.newer; $('newer').textContent = s.newer;
+  if (s.ask && s.ask.number !== number) { number = s.ask.number; $('ask-title').textContent = s.ask.title; $('ask-body').textContent = s.ask.body; $('yes').textContent = s.ask.first; $('no').textContent = s.ask.second; ask.showModal(); } else if (!s.ask && ask.open) ask.close();
+}
+let misses = 0;
+async function look(first) {
+  if (gone) return;
+  try { const r = await fetch('/state?' + (first === true ? 'first' : document.hidden ? 'hidden' : ''), { cache: 'no-store' }); if (!r.ok) throw 0; const s = await r.json(); misses = 0; if (gone) return; draw(s); if (first === true) { if (s.id) { id.value = s.id; shapes(); } (id.value ? password : id).focus(); } } catch { if (++misses > 3 && shut) end(); }
+}
+document.addEventListener('visibilitychange', () => look()); look(true); setInterval(look, 700);
+</script>
+</body>
+</html>

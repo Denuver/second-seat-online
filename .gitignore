@@ -1,6 +1,9 @@
 /dist/
 /freerdp/
+/out/
 /seat.json
 /SecondSeatSetup.exe
 __pycache__/
 SecondSeatConnect.exe
+bin/
+obj/
