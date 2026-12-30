@@ -130,10 +130,16 @@ partial class Connect
         if (asking != null) { asking.Join(); if (!Volatile.Read(ref welcome)) known.Clear(); }
         if (known.Count == 0 && !over())
         {
-            Forget(); Aim(at, h.Port); Say("Первый вход, знакомлю компьютеры", false); var pin = (BitConverter.ToUInt32(Handshake.Random(4), 0) % 10000).ToString("D4");
-            using (var pair = Start("pair " + where + " --pin " + pin))
+            // Moonlight 6.2 cuts its key short when there happens to be a zero in it, and then takes the right digits for wrong ones: one introduction in sixteen.
+            // The next try has other numbers.
+            Say("Первый вход, знакомлю компьютеры", false); for (int go = 0; go < 3 && !over(); go++)
             {
-                var answer = line.Ask("pair " + pin + " " + Environment.MachineName); for (int i = 0; answer == "paired" && i < 100 && Remembered().Count == 0; i++) Thread.Sleep(100); End(pair); if (answer != "paired") throw new Refused("Компьютеры не смогли познакомиться. Попробуйте ещё раз.");
+                Forget(); Aim(at, h.Port); var pin = (BitConverter.ToUInt32(Handshake.Random(4), 0) % 10000).ToString("D4");
+                using (var pair = Start("pair " + where + " --pin " + pin))
+                {
+                    var answer = line.Ask("pair " + pin + " " + Environment.MachineName); for (int i = 0; answer == "paired" && i < 100 && Remembered().Count == 0 && !over(); i++) Thread.Sleep(100); End(pair); if (answer != "paired") throw new Refused("Компьютеры не смогли познакомиться. Попробуйте ещё раз.");
+                }
+                if (Remembered().Count > 0) break; Note("Moonlight has not taken the digits, once more");
             }
             var met = Remembered(); if (met.Count != 1 || met[0] != h.Seal) { Forget(); throw new Refused(met.Count == 0 ? "Moonlight не запомнил этот компьютер. Попробуйте ещё раз." : "Кто-то в сети выдаёт себя за компьютер друга. Подключение остановлено."); }
         }

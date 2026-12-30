@@ -45,7 +45,7 @@ jobs:
           if command -v apt-get; then apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q ca-certificates openssl tar gzip libgtk-3-0 libasound2-data libegl1 libgl1 libopengl0 libx11-xcb1 libxcb-cursor0 xvfb && { apt-get install -y -q libasound2t64 || apt-get install -y -q libasound2; }
           elif command -v dnf; then dnf install -y -q ca-certificates openssl-libs tar gzip gtk3 alsa-lib mesa-libEGL mesa-libGL libglvnd-opengl libX11-xcb xcb-util-cursor xorg-x11-server-Xvfb
           elif command -v pacman; then pacman -Syu --noconfirm --needed ca-certificates openssl tar gzip gtk3 alsa-lib mesa libglvnd xcb-util-cursor xorg-server-xvfb
-          else zypper -n install ca-certificates-mozilla libopenssl3 tar gzip libgtk-3-0 libasound2 Mesa-libEGL1 Mesa-libGL1 libglvnd libX11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0 xorg-x11-server-Xvfb; fi
+          else zypper -n install ca-certificates-mozilla libopenssl3 tar gzip libgtk-3-0 libasound2 Mesa-libEGL1 Mesa-libGL1 libglvnd libX11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0 libSM6 libICE6 xorg-x11-server-Xvfb; fi
       - uses: actions/download-artifact@v8
         with:
           name: linux

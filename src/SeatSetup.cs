@@ -24,7 +24,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Second seat setup")]
 [assembly: AssemblyProduct("Second seat")]
-[assembly: AssemblyVersion("0.9.1.0")]
+[assembly: AssemblyVersion("0.9.2.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 // The setup runs as administrator from the downloads folder: a library somebody has put there must not be taken for one of Windows.
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
