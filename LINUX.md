@@ -42,7 +42,8 @@ Unpack the archive, start `./second-seat-connect`, enter the ID and the password
 
 ## What has been tried
 
-TRIED
+Only by automatic checks so far, with stand-ins for Docker, Wolf and Moonlight: signing in, the line, the panel, opening and closing the seat, what the friend's
+containers are allowed. **Nobody has played a real game with either program yet.** Reports are welcome in [Issues](https://github.com/Denuver/second-seat-online/issues).
 
 ## Building it
 
