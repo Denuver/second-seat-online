@@ -1,6 +1,6 @@
 # A second seat at the same PC
 
-*This is the description of the original program, [cziberpv/second-seat](https://github.com/cziberpv/second-seat), which this project is built on. "We" are its authors. The setup of this project offers this way, too: "Next to you, at this PC". For a friend at their own computer see [README.md](README.md).*
+*This is the description of the original program, [cziberpv/second-seat](https://github.com/cziberpv/second-seat), which this project is built on. "We" are its authors. The setup of this project offers this way, too: "Next to you, at this PC". For a friend at their own computer see [README.md](README.md). Problems with this version belong in [its own Issues](https://github.com/Denuver/second-seat-online/issues), not with them.*
 
 **A second person at the same Windows 11 PC, with their own monitor, keyboard, mouse, sound and Windows account.
 No custom drivers, no patched system files, one graphics card for both.**

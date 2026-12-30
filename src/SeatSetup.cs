@@ -248,7 +248,7 @@ static class Setup
         using (var k = Registry.LocalMachine.CreateSubKey(Programs))
         {
             foreach (var v in new Dictionary<string, string> { { "DisplayName", "Second seat" }, { "DisplayVersion", Assembly.GetExecutingAssembly().GetName().Version.ToString(3) }, { "DisplayIcon", exe }, { "Publisher", "second-seat contributors" },
-                { "URLInfoAbout", "https://github.com/cziberpv/second-seat" }, { "ModifyPath", "\"" + Kept + "\"" }, { "UninstallString", "\"" + Kept + "\" /remove" }, { "QuietUninstallString", "\"" + Kept + "\" /remove /quiet" } }) k.SetValue(v.Key, v.Value);
+                { "URLInfoAbout", "https://github.com/Denuver/second-seat-online" }, { "HelpLink", "https://github.com/Denuver/second-seat-online/issues" }, { "ModifyPath", "\"" + Kept + "\"" }, { "UninstallString", "\"" + Kept + "\" /remove" }, { "QuietUninstallString", "\"" + Kept + "\" /remove /quiet" } }) k.SetValue(v.Key, v.Value);
             k.SetValue("NoRepair", 1); k.SetValue("EstimatedSize", (int)(Directory.GetFiles(Bin, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length) / 1024));
         }
         Shortcut(exe); Service().Start(); Process.Start("explorer.exe", "\"" + exe + "\""); if (remote) Process.Start("explorer.exe", "\"" + Link + "\""); // through Explorer, so that neither gets our administrator rights

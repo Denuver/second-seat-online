@@ -129,6 +129,11 @@ updates in your own Windows account, so a friend's program built by you takes up
 
 A second person at the *same* PC, with their own monitor, mouse and keyboard, works as well: see [LOCAL.md](LOCAL.md).
 
+## Something does not work?
+
+Please write in [Issues here](https://github.com/Denuver/second-seat-online/issues), not to the author of the original program, who did not write this version. Helpful: your Windows build and the end of
+`C:\ProgramData\Seat\service.log`. Take names, IP addresses and folder names you do not want to show out of it first.
+
 ## Credits and license
 
 [MIT](LICENSE). The base is [second-seat](https://github.com/cziberpv/second-seat) by cziberpv. [Sunshine](https://github.com/LizardByte/Sunshine) and

@@ -91,6 +91,11 @@
 
 Подробности, устройство и сборка: [ONLINE.md](ONLINE.md). Второй человек за *тем же* ПК, со своим монитором, мышью и клавиатурой: [LOCAL.md](LOCAL.md), на английском.
 
+## Что-то не работает?
+
+О проблемах этой версии пишите [в Issues здесь](https://github.com/Denuver/second-seat-online/issues), а не автору оригинала: он её не писал. Помогут номер сборки Windows и конец файла
+`C:\ProgramData\Seat\service.log`. Сначала уберите из него имена, IP-адреса и названия папок, которые не хотите показывать.
+
 ## Благодарности и лицензия
 
 [MIT](LICENSE). Основа: [second-seat](https://github.com/cziberpv/second-seat), автор cziberpv. Картинку передают [Sunshine](https://github.com/LizardByte/Sunshine) и

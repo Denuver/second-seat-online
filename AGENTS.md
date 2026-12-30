@@ -28,8 +28,8 @@ Windows while the seat is open. Tell them that, and settle these with them, beca
 
 If the wrong keyboard is taken: closing the seat, restarting the `Seat` service or rebooting gives every device back.
 
-**The short way.** If the person just wants it to work, they need no build: `SecondSeatSetup.exe` from github.com/cziberpv/second-seat/releases
-asks the same questions in a window and finds the mouse and the keyboard by itself. Then go to step 7. Steps 1 to 6 are for building it yourself.
+**The short way.** If the person just wants it to work, they need no build: `SecondSeatSetup.exe` from github.com/Denuver/second-seat-online/releases,
+after "Next to you, at this PC", asks the same questions in a window and finds the mouse and the keyboard by itself. Then go to step 7. Steps 1 to 6 are for building it yourself.
 
 ## 1. Tools
 
@@ -141,7 +141,8 @@ Read `service.log` first, then `log\link.log` and `log\freerdp.log`.
 
 Uninstall: Settings > Apps, or `SecondSeatSetup.exe /remove /quiet`. It leaves the account in *Remote Desktop Users* and leaves the account itself.
 
-Stuck, or fixed something others will hit too? Open an issue or a pull request at github.com/cziberpv/second-seat with the Windows build, the end of
+Stuck, or fixed something others will hit too? Open an issue or a pull request at github.com/Denuver/second-seat-online, not with the author of the
+original program, who did not write this version. Give the Windows build, the end of
 `service.log` and what you changed. Remove account names from the logs first, and ask the person before posting.
 
 ## Working on the code
