@@ -1,5 +1,8 @@
 # Second seat on Linux
 
+> **Not released yet.** Neither program has run on a real Linux so far, so there are no ready files. [Build them](#building-it) if you want to be the first, and please tell in
+> [Issues](https://github.com/Denuver/second-seat-online/issues) what happened.
+
 There are two programs, each a single file. Either works with the other side on Windows or Linux.
 
 | | For | Needs |
@@ -47,4 +50,4 @@ containers are allowed. **Nobody has played a real game with either program yet.
 
 ## Building it
 
-`sh linux/pack.sh` with the .NET 11 SDK. The tests: `linux/test` with stand-ins for Docker, Wolf and Moonlight, `linux/test/real.sh` with the real ones.
+`sh linux/pack.sh` with the .NET 11 SDK puts both archives into `out`. The tests: `linux/test` with stand-ins for Docker, Wolf and Moonlight, `linux/test/real.sh` with the real ones.
