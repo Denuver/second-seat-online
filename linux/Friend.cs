@@ -43,12 +43,11 @@ partial class Connect
     // a list of what it is linked with also names things it can do without.
     static string Missing()
     {
-        var how = new ProcessStartInfo(Moonlight, "--version") { WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true }; how.Environment["QT_DEBUG_PLUGINS"] = "1"; using (var p = Process.Start(how))
-        {
-            p.OutputDataReceived += (s, e) => { }; p.BeginOutputReadLine(); var all = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(15000)) { p.Kill(true); return ""; }
-            // The second kind: Moonlight itself starts, but its part for the screen does not load.
-            foreach (var form in new[] { @"error while loading shared libraries: ([^:\s]+):", @"libqxcb\.so: \(?([^:\s(]+): cannot open shared object file" }) { var m = Regex.Match(all.Result, form); if (m.Success) return m.Groups[1].Value; } return "";
-        }
+        string said; using (var p = Process.Start(new ProcessStartInfo(Moonlight, "--version") { WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })) { p.OutputDataReceived += (s, e) => { }; p.BeginOutputReadLine(); var all = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(15000)) { p.Kill(true); return ""; } said = all.Result; }
+        var first = Regex.Match(said, @"error while loading shared libraries: ([^:\s]+):"); if (first.Success) return first.Groups[1].Value; if (!said.Contains("no Qt platform plugin")) return "";
+        // Moonlight itself starts, but its part for the screen does not load. That part can do without nothing it names.
+        var root = Path.Combine(folder, "squashfs-root"); var part = Directory.GetFiles(root, "libqxcb.so", SearchOption.AllDirectories).FirstOrDefault(); if (part == null) return ""; var ask = new ProcessStartInfo("ldd") { ArgumentList = { part }, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true }; ask.Environment["LD_LIBRARY_PATH"] = Path.Combine(root, "usr", "lib");
+        try { using (var p = Process.Start(ask)) { var list = p.StandardOutput.ReadToEnd(); p.WaitForExit(); return string.Join(", ", Regex.Matches(list, @"^\s*(\S+) => not found", RegexOptions.Multiline).Select(m => m.Groups[1].Value).Distinct()); } } catch (System.ComponentModel.Win32Exception) { return ""; }
     }
 
     public string RoadText { get { return !Mullvad.Here ? null : Chosen == "yes" ? "Игра идёт мимо Mullvad. Изменить" : "Игра идёт через Mullvad. Изменить"; } }

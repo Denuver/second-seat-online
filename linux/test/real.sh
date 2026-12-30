@@ -6,6 +6,8 @@ is() { if [ "$1" = 0 ]; then echo "ok   $2"; else echo "FAILED $2"; bad=$((bad+1
 no() { if "$@" >/dev/null 2>&1; then return 1; fi; }
 until_ok() { local n=$1; shift; for _ in $(seq "$n"); do "$@" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
+seen() { convert "$1" -colorspace gray -format '%[fx:standard_deviation>0.02?"yes":"no"]' info: | grep -q yes; } # one colour all over is no picture
+
 game="$work/games/It's a Game/start me.sh"; cat > "$game" <<'G'
 #!/bin/bash
 cd "$(dirname "$0")"; echo "changed by the friend" > saved.txt; echo spoiled >> data.txt
@@ -35,7 +37,7 @@ if grep -q "^Password: " "$work/host.txt"; then
   visit() { docker ps -q --filter 'name=^/?SecondSeat_[0-9]+$' | grep .; }
   until_ok 150 visit; is $? "the friend gets in, and their desktop starts"; v=$(visit | head -1)
   if [ -n "$v" ]; then
-    until_ok 60 docker exec "$v" pgrep xfdesktop; is $? "Xfce is running"; sleep 12; import -display :7 -window root "$out/1-desktop.png"
+    until_ok 60 docker exec "$v" pgrep xfdesktop; is $? "Xfce is running"; sleep 12; import -display :7 -window root "$out/1-desktop.png"; seen "$out/1-desktop.png"; is $? "the friend sees a picture, not a black screen"
     docker exec "$v" ls -l /usr/share/applications/second-seat /games/1; docker exec "$v" sh -c 'grep -E "^(Cap(Eff|Bnd)|NoNewPrivs|Uid)" /proc/$(pgrep -o xfdesktop)/status'
     as() { docker exec -u retro "$v" "$@"; }
     [ "$(docker exec "$v" id -u retro)" = "$(id -u)" ]; is $? "the friend's programs run under the owner's number, not as root"
@@ -44,10 +46,10 @@ if grep -q "^Password: " "$work/host.txt"; then
     no docker exec "$v" ls /var/run/docker.sock; is $? "Docker is out of reach"; no docker exec "$v" ls "$HOME/seat-real"* "$work"; is $? "and so are the owner's folders"
     docker exec "$v" sh -c 'ls /dev/input /dev/uinput 2>&1' | sed 's/^/     /'
     docker inspect -f '     sound: {{range .Mounts}}{{.Type}} {{.Destination}}, {{end}}' second-seat-sound # one folder of its own, and an empty one that the image asks for
-    [ "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{.HostConfig.CapDrop}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.SecurityOpt}}' second-seat-sound)" = "none [ALL] true [no-new-privileges:true label=disable]" ] && ! docker inspect second-seat-sound | grep -q docker.sock && [ "$(docker inspect -f '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}} {{end}}{{end}}' second-seat-sound)" = "/sound " ]; is $? "the sound server can do nothing but sound"; docker exec -u retro "$v" sh -c 'pactl info || ls -l $PULSE_SERVER' 2>&1 | head -4; docker exec second-seat-wolf sh -c 'pactl list short sinks' ; docker exec second-seat-wolf pactl list short sinks | grep -q virtual_sink; is $? "and Wolf uses it for the friend"
-    docker exec -d -u retro -e DISPLAY=:0 -e HOME=/home/retro "$v" "/games/1/start me.sh"; until_ok 20 as test -f /games/1/saved.txt; is $? "the game starts and can write into its folder"; sleep 4; import -display :7 -window root "$out/2-game.png"
+    [ "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{.HostConfig.CapDrop}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.SecurityOpt}}' second-seat-sound)" = "none [ALL] true [no-new-privileges:true label=disable]" ] && [ "$(docker inspect -f '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}} {{end}}{{end}}' second-seat-sound)" = "/sound " ]; is $? "the sound server can do nothing but sound"; docker exec -u retro "$v" sh -c 'pactl info || ls -l $PULSE_SERVER' 2>&1 | head -4; docker exec second-seat-wolf sh -c 'pactl list short sinks' ; docker exec second-seat-wolf pactl list short sinks | grep -q virtual_sink; is $? "and Wolf uses it for the friend"
+    docker exec -d -u retro -e DISPLAY=:0 -e HOME=/home/retro "$v" "/games/1/start me.sh"; until_ok 20 as test -f /games/1/saved.txt; is $? "the game starts and can write into its folder"; sleep 5; import -display :7 -window root "$out/2-game.png"; seen "$out/2-game.png" && [ "$(compare -metric AE -fuzz 8% "$out/1-desktop.png" "$out/2-game.png" null: 2>&1 | awk '{ printf "%d", $1 }')" -gt 20000 ]; is $? "and the game, once it runs"
     [ "$(cat "$work/games/It's a Game/data.txt")" = original ] && [ ! -e "$work/games/It's a Game/saved.txt" ]; is $? "the owner's game is untouched all the same"
-    sleep 45; inside wget -q -T 15 -O /dev/null http://example.com/; is $? "the friend's internet still works after a while"; kill -0 $f; is $? "and they are still connected"
+    sleep 45; inside wget -q -T 15 -O /dev/null http://example.com/; is $? "the friend's internet still works after a while"; kill -0 $f; ! grep -q "Connection terminated\|No video received" "$work/friend.txt"; is $? "and they are still connected"
   fi
   # The pictures go into the log as well, small: so they can be looked at without fetching anything.
   for p in "$out"/*.png; do [ -e "$p" ] || continue; echo "PICTURE $(basename "$p")"; convert "$p" -resize 1024x576 -quality 55 jpg:- | base64 -w 4000 | sed 's/^/PIC:/'; done

@@ -115,9 +115,12 @@ class Wolf
 
         // Our one app instead of Wolf's own ones. How the picture is made is taken over from what Wolf has found out about this PC.
         var all = apps["apps"].AsArray(); var like = all.FirstOrDefault(x => (bool)x["start_virtual_compositor"]) ?? throw new Trouble("Wolf ответил не так, как ожидалось"); var app = JsonNode.Parse(like.ToJsonString()); foreach (var old in all) Ask("POST", "apps/delete", new JsonObject { ["id"] = (string)old["id"] });
-        app["title"] = App; app["id"] = "777"; app["icon_png_path"] = null; app["support_hdr"] = false; app["start_audio_server"] = true; var envs = new JsonArray("GOW_REQUIRED_DEVICES=/dev/dri/* /dev/nvidia*"); if (s.Kind == "steam") envs.Add((JsonNode)"RUN_SWAY=true"); if (node == null) envs.Add((JsonNode)"LIBGL_ALWAYS_SOFTWARE=1"); var mounts = new JsonArray(); if (s.Kind != "steam") foreach (var m in Desk.Make(s.Games).Concat(Layers(s.Games))) mounts.Add((JsonNode)m);
+        foreach (var video in new[] { "h264_gst_pipeline", "hevc_gst_pipeline", "av1_gst_pipeline" }) app[video] = Whole((string)app[video]); app["title"] = App; app["id"] = "777"; app["icon_png_path"] = null; app["support_hdr"] = false; app["start_audio_server"] = true; var envs = new JsonArray("GOW_REQUIRED_DEVICES=/dev/dri/* /dev/nvidia*"); if (s.Kind == "steam") envs.Add((JsonNode)"RUN_SWAY=true"); if (node == null) envs.Add((JsonNode)"LIBGL_ALWAYS_SOFTWARE=1"); var mounts = new JsonArray(); if (s.Kind != "steam") foreach (var m in Desk.Make(s.Games).Concat(Layers(s.Games))) mounts.Add((JsonNode)m);
         app["runner"] = new JsonObject { ["type"] = "docker", ["name"] = Visit, ["image"] = look, ["mounts"] = mounts, ["env"] = envs, ["devices"] = new JsonArray(), ["ports"] = new JsonArray(), ["base_create_json"] = Rights(s.Kind, Threads(s.Cpu, Environment.ProcessorCount)) }; Ask("POST", "apps/add", app); note("the friend's desktop is ready, " + s.Kind + ", picture by " + (node ?? "the processor"));
     }
+
+    // Without a graphics card Wolf has nothing to put between the desktop and its H.264 encoder and leaves a hole there: the friend would sit before a black screen.
+    public static string Whole(string video) { return video == null ? "" : System.Text.RegularExpressions.Regex.Replace(video, @"!\s*!", "!\nvideoconvertscale !\nvideorate !\nvideo/x-raw, width={width}, height={height}, framerate={fps}/1, format=I420, chroma-site={color_range}, colorimetry={color_space} !"); }
 
     JsonNode Ask(string how, string what, JsonNode body)
     {

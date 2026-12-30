@@ -1,7 +1,6 @@
 # Second seat on Linux
 
-> **Not released yet.** Neither program has run on a real Linux so far, so there are no ready files. [Build them](#building-it) if you want to be the first, and please tell in
-> [Issues](https://github.com/Denuver/second-seat-online/issues) what happened.
+**[Download](https://github.com/Denuver/second-seat-online/releases/latest)**
 
 There are two programs, each a single file. Either works with the other side on Windows or Linux.
 
@@ -43,10 +42,18 @@ If a firewall is on, let your friend in at 47900, 47984, 47989 and 48010 (TCP), 
 
 Unpack the archive, start `./second-seat-connect`, enter the ID and the password. The first time it fetches [Moonlight](https://github.com/moonlight-stream/moonlight-qt) (54 MB) and checks it. `--text` keeps it in the terminal, `--menu` adds it to the menu of applications.
 
+If something Moonlight needs is not there, the program names it. On Ubuntu and Debian that is usually `sudo apt install libxcb-cursor0`.
+
 ## What has been tried
 
-Only by automatic checks so far, with stand-ins for Docker, Wolf and Moonlight: signing in, the line, the panel, opening and closing the seat, what the friend's
-containers are allowed. **Nobody has played a real game with either program yet.** Reports are welcome in [Issues](https://github.com/Denuver/second-seat-online/issues).
+Every version goes through these checks on GitHub before its files are published:
+
+- **The friend's program** on Ubuntu 22.04 and 24.04, Debian 12, Fedora, Arch and openSUSE: signing in, the line, the page, fetching and starting the real Moonlight.
+- **The host** on Ubuntu with the real Docker, Wolf and Moonlight: a friend signs in, gets the desktop and starts a game that writes into its folder; the owner's files stay
+  as they were; this PC, Wolf and the owner's folders stay out of reach.
+
+Those machines have no graphics card. **Nobody has played a real game with either program yet**: speed, sound to the ear, NVIDIA and AMD cards and the friend's own Steam are untried.
+Reports are welcome in [Issues](https://github.com/Denuver/second-seat-online/issues).
 
 ## Building it
 

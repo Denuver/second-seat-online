@@ -22,7 +22,7 @@ already has. This project adds the way over the network. It is a hobby project, 
 - **The same game together.** Make a copy for your friend, start yours, and play over the network on one PC.
 - **A short way.** The two programs look for a direct connection by themselves, with a VPN such as Mullvad in the way, too, and fit the picture to the internet.
 - **English and Russian.** The switch is at the top of every window.
-- **Linux is on its way,** for either side. The code is here, ready files are not yet: see [LINUX.md](LINUX.md).
+- **Linux as well,** on either side. The host for Linux is new and does less: see [LINUX.md](LINUX.md).
 
 ## How it looks
 
@@ -51,8 +51,16 @@ Then they paste your message and press **Play**. To leave: `Ctrl + Alt + Shift +
 In the same home that is all. Over the internet you both need the same Radmin VPN, ZeroTier or Tailscale network, so that the programs can find each other;
 the game itself then takes the shortest way it finds.
 
-**Linux,** at your side or your friend's: both programs are written and wait for their first run on a real Linux. Until then there is no download; [LINUX.md](LINUX.md) tells how
-to build them. The rest of this page is about Windows.
+**Your friend on Linux** (x86-64) takes `second-seat-connect-linux-x64.tar.gz` instead:
+
+```sh
+tar xzf second-seat-connect-linux-x64.tar.gz
+./second-seat-connect/second-seat-connect
+```
+
+It opens as a page in their browser that only their own account can use, and fetches Moonlight by itself. It does not update itself; when your version is newer, it says so.
+
+**Your own PC runs Linux?** Then you need `second-seat-host-linux-x64.tar.gz` and Docker: see [LINUX.md](LINUX.md). The rest of this page is about Windows.
 
 **The same game together:** press **Own copy** next to the game, start yours, host a network game, and let your friend join `127.0.0.1`.
 
