@@ -1,4 +1,5 @@
-# Builds the friend's program for Linux on an old system, so that it runs on newer ones, and tries it on several.
+# Builds the friend's program for Linux and tries it on several systems. The .NET inside it is Microsoft's own build for glibc 2.27 and later,
+# so it does not matter how new the system is that puts it together.
 name: Linux
 on:
   push:
@@ -9,9 +10,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
