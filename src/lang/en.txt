@@ -1,0 +1,974 @@
+# The friend's program
+Компьютер с таким ID не отвечает. Второе место открыто? Вы в одной сети?
+This ID does not answer. Is the seat open? Are you both in the same network?
+
+Сейчас уже играет кто-то другой.
+Somebody else is playing right now.
+
+Неверный пароль.
+Wrong password.
+
+Это не тот компьютер: он не знает пароля.
+This is not the right PC: it does not know the password.
+
+Не получилось подключиться. После пяти неверных паролей нужно подождать пять минут.
+Could not connect. After five wrong passwords you have to wait five minutes.
+
+Программы у вас и у друга разных версий. Возьмите у него новую.
+You and your friend have different versions of the program. Ask them for the new one.
+
+В сообщении несколько ID, взят первый. Если не подключится, впишите ID вашей общей сети.
+The message has several IDs, the first one was taken. If it does not connect, enter the ID of the network you share.
+
+Первый запуск: скачиваю Moonlight, 37 МБ
+First start: downloading Moonlight, 37 MB
+
+Всё готово.
+All set.
+
+Обновить программу?
+Update the program?
+
+У друга версия {0}, у вас {1}. Новая придёт прямо от него, это пара секунд. Потом игра откроется сама.
+Your friend has version {0}, you have {1}. The new one comes straight from them in a couple of seconds. Then the game opens by itself.
+
+Обновить
+Update
+
+Не сейчас
+Not now
+
+Обновляю программу
+Updating the program
+
+Обновление не подписано как надо, поэтому не установлено. Возьмите новый файл у друга.
+The update is not signed as it should be, so it was not installed. Ask your friend for the new file.
+
+Связь оборвалась: {0}
+The connection was lost: {0}
+
+Игра идёт мимо Mullvad. Изменить
+The game goes past Mullvad. Change
+
+Игра идёт через Mullvad. Изменить
+The game goes through Mullvad. Change
+
+Пустить игру мимо Mullvad?
+Let the game go past Mullvad?
+
+Так задержка обычно меньше: данные не делают крюк через сервер VPN. Мимо пойдёт только сама игра, зашифрованная. Всё остальное останется в Mullvad.
+This usually lowers the delay: the data does not make a detour through the VPN server. Only the game itself goes past it, encrypted. Everything else stays in Mullvad.
+
+Но хозяин игры увидит ваш настоящий адрес, а ваш провайдер увидит, что вы обмениваетесь данными с его адресом. Если это для вас важно, оставьте игру в Mullvad.
+But the host will see your real address, and your internet provider will see that you exchange data with theirs. If that matters to you, leave the game in Mullvad.
+
+Мимо Mullvad
+Past Mullvad
+
+Через Mullvad
+Through Mullvad
+
+Введите ID.
+Enter the ID.
+
+В ID ошибка. Это 11 цифр, проверьте их.
+The ID is not right. It has 11 digits, please check them.
+
+В пароле 12 букв и цифр.
+The password has 12 letters and digits.
+
+Подключаюсь
+Connecting
+
+Игра закончена.
+The game is over.
+
+Ищу самую короткую дорогу
+Looking for the shortest way
+
+Первый вход, знакомлю компьютеры
+First visit, introducing the two PCs
+
+Компьютеры не смогли познакомиться. Попробуйте ещё раз.
+The PCs could not be introduced to each other. Please try again.
+
+Moonlight не запомнил этот компьютер. Попробуйте ещё раз.
+Moonlight did not remember this PC. Please try again.
+
+Кто-то в сети выдаёт себя за компьютер друга. Подключение остановлено.
+Somebody in the network pretends to be your friend's PC. The connection was stopped.
+
+Игра открыта. Выйти: Ctrl + Alt + Shift + Q
+The game is open. To leave: Ctrl + Alt + Shift + Q
+
+{0}, картинка {1}p, {2} Мбит/с
+{0}, picture {1}p, {2} Mbit/s
+
+Связь пропала. Нажмите «Играть» ещё раз: игра у друга ещё открыта.
+The connection is gone. Press "Play" again: the game is still open on your friend's PC.
+
+Интернет просел, уменьшаю картинку
+The internet got slower, making the picture smaller
+
+Хозяин отключил вас или пропала сеть.
+The host has disconnected you, or the network is gone.
+
+Mullvad не ответил, какие программы идут мимо него.
+Mullvad did not say which programs go past it.
+
+В Mullvad записаны программы для обхода VPN, но сам обход выключен. Если включить его ради игры, мимо VPN пойдут и они: {0}. Включите «Раздельное туннелирование» в Mullvad сами или очистите этот список.
+Mullvad has a list of programs that go past the VPN, but split tunneling is off. Turning it on for the game would let these past, too: {0}. Turn on split tunneling in Mullvad yourself or empty that list.
+
+Mullvad не принял программу: {0}
+Mullvad did not take the program: {0}
+
+Mullvad не включил обход: {0}
+Mullvad did not turn on split tunneling: {0}
+
+через общую сеть
+through the shared network
+
+напрямую через VPN
+directly through the VPN
+
+напрямую
+directly
+
+напрямую, мимо VPN
+directly, past the VPN
+
+Через общую сеть
+Through the shared network
+
+Напрямую через VPN
+Directly through the VPN
+
+Напрямую
+Directly
+
+Напрямую, мимо VPN
+Directly, past the VPN
+
+{0}: скачался не тот файл, который опубликован. Ничего не установлено.
+{0}: the downloaded file is not the published one. Nothing was installed.
+
+{0}: файл больше, чем опубликован.
+{0}: the file is larger than the published one.
+
+{0}: скачивание оборвалось. Попробуйте ещё раз.
+{0}: the download was interrupted. Please try again.
+
+Не получилось скачать {0} с GitHub: {1}
+Could not download {0} from GitHub: {1}
+
+{0}: в архиве нет {1}
+{0}: the archive has no {1}
+
+{0}: странное имя в архиве, {1}
+{0}: a strange name in the archive, {1}
+
+Подключиться к игре
+Join the game
+
+ID и пароль даст друг, у которого стоит игра. Можно вставить сразу всё его сообщение.
+The friend who has the game gives you the ID and the password. You can paste their whole message at once.
+
+Пароль
+Password
+
+Играть
+Play
+
+Хозяин ПК может видеть экран с игрой. Ваш собственный компьютер ему не виден.
+The host can see the screen with the game. They cannot see your own computer.
+
+# The friend's desktop
+Панель задач
+Taskbar
+
+Показать рабочий стол
+Show the desktop
+
+Рабочий стол
+Desktop
+
+Хозяин ПК может видеть этот экран
+The host can see this screen
+
+Хозяин ПК сейчас смотрит на этот экран
+The host is watching this screen now
+
+Здесь появятся игры, которые выдаст хозяин ПК
+The games the host gives you will appear here
+
+Двойной щелчок запускает игру. Закончить: Ctrl + Alt + Shift + Q
+Double-click to start a game. To leave: Ctrl + Alt + Shift + Q
+
+{0} уже запущена. Её окно может появиться не сразу.
+{0} is already running. Its window may take a moment to appear.
+
+{0} запускается, это может занять минуту.
+{0} is starting, this can take a minute.
+
+{0} не запустилась: {1}
+{0} did not start: {1}
+
+Закрыть окно
+Close the window
+
+# What the service says
+Проверяю защиту
+Checking the protection
+
+Не хватает Sunshine. Запустите установку ещё раз, она его скачает
+Sunshine is missing. Run the setup again, it will download it
+
+Сначала выделите другу хотя бы одну игру в панели управления
+First give your friend at least one game in the control panel
+
+Порт {0} занят другой программой. Если это ваш собственный Sunshine, закройте его
+Port {0} is used by another program. If it is your own Sunshine, close it
+
+Компьютер не подключён к сети
+This PC is not connected to a network
+
+Для игры по сети нужна отдельная учётная запись {0}. Запустите установку ещё раз
+Playing over the network needs an account of its own, {0}. Run the setup again
+
+Непонятный размер картинки: {0}
+Unknown picture size: {0}
+
+Учётная запись {0} с правами администратора, пускать в неё друга нельзя
+The account {0} is an administrator, a friend must not be let into it
+
+Геймпад друга выключен: нет драйвера ViGEmBus.
+The friend's gamepad is off: the ViGEmBus driver is missing.
+
+Вхожу под {0}
+Signing in as {0}
+
+Жду, пока Windows подготовит учётную запись
+Waiting until Windows has prepared the account
+
+Проверяю, что друг не откроет лишнего
+Checking that the friend cannot open anything else
+
+Друг смог бы открыть {0}, поэтому место закрыто. Проверьте права на эту папку
+Your friend could have opened {0}, so the seat was closed. Check the permissions of this folder
+
+друг смог бы открыть {0}
+the friend could have opened {0}
+
+Включаю показ
+Starting the picture
+
+для друга, с {0}
+for the friend, since {0}
+
+Ограничить кадры в играх друга не получилось: драйвер NVIDIA не ответил.
+Could not limit the frames of the friend's games: the NVIDIA driver did not answer.
+
+Ограничить кадры в играх друга не получилось.
+Could not limit the frames of the friend's games.
+
+не удалось поменять игры: {0}
+could not change the games: {0}
+
+Диск {0} от друга не закрыт. Отключите его или закройте и снова откройте место.
+Drive {0} is not closed to the friend. Unplug it, or close the seat and open it again.
+
+Геймпад друга виден и вашим играм. Если он мешает, выключите его в настройках.
+Your own games can see the friend's gamepad, too. If it gets in the way, switch it off in the settings.
+
+Не удалось закрыть от друга внутренние порты ваших программ: {0}
+Could not close the inner ports of your programs to the friend: {0}
+
+Не удалось закрыть от друга внутренние порты ваших программ ({0}). Пока он играет, закройте Steam, Discord и инструменты разработчика.
+Could not close the inner ports of your programs to the friend ({0}). While they play, close Steam, Discord and developer tools.
+
+Закрываю от друга диски и папки
+Closing disks and folders to the friend
+
+Закрываю от друга ваши файлы, в первый раз это дольше: {0}
+Closing your files to the friend, this takes longer the first time: {0}
+
+Проверяю {0}: просмотрено {1}
+Checking {0}: {1} looked at
+
+Закрываю от друга файлы на {0}: {1} из {2}. Это только в первый раз
+Closing files to the friend on {0}: {1} of {2}. Only the first time
+
+Не получилось закрыть {0}, поэтому друга пускать нельзя. {1}
+Could not close {0}, so the friend must not be let in. {1}
+
+Возвращаю права: {0}
+Giving back the permissions: {0}
+
+Не создался профиль для {0}, код {1}
+Could not create a profile for {0}, code {1}
+
+Не открылись настройки {0}: {1}
+Could not open the settings of {0}: {1}
+
+Брандмауэр Windows выключен или пропускает всех. Без него пускать друга нельзя
+Windows Firewall is off or lets everybody in. Without it a friend must not be let in
+
+Брандмауэр Windows не принял правило {0}
+Windows Firewall did not take the rule {0}
+
+Домашняя сеть
+Home network
+
+У игры нет названия или оно слишком длинное
+The game has no name, or it is too long
+
+{0}: нет файла {1}
+{0}: there is no file {1}
+
+{0}: программа должна лежать внутри своей папки на этом ПК
+{0}: the program must lie inside its own folder on this PC
+
+{0}: нельзя открыть другу целый диск, положите игру в отдельную папку
+{0}: a whole disk cannot be opened to a friend, put the game into a folder of its own
+
+{0}: это системная папка
+{0}: this is a system folder
+
+{0}: папку, которую друг может менять, нельзя держать среди ваших программ
+{0}: a folder the friend can change must not lie among your programs
+
+{0}: в этот Steam уже входили. Другу нужен свой
+{0}: somebody has signed in to this Steam. Your friend needs one of their own
+
+{0}: это личная папка, положите игру в отдельную
+{0}: this is a personal folder, put the game into a folder of its own
+
+{0} и {1}: одна папка лежит внутри другой, разнесите их
+{0} and {1}: one folder lies inside the other, move them apart
+
+{0}: это ссылка на другое место
+{0}: this is a link to another place
+
+{0}: путь ведёт через ссылку, на самом деле это {1}
+{0}: the path goes through a link, it really is {1}
+
+В {0} нашли серьёзную уязвимость ({1}), а у вас версия старше исправления. Пока не обновите программу, пускайте только тех, кому доверяете.
+A serious security hole was found in {0} ({1}), and your version is older than the fix. Until you update the program, let in only people you trust.
+
+# The control panel
+Служба не отвечает
+The service does not answer
+
+Вход для друга
+How your friend gets in
+
+Отправьте ему ID той сети, где вы оба, и пароль.
+Send them the ID of the network you both are in, and the password.
+
+Пароль для друга
+Password for the friend
+
+Скопировать всё
+Copy all
+
+Новый пароль
+New password
+
+Старый пароль перестанет действовать, а друг будет отключён
+The old password stops working and the friend is disconnected
+
+Показать программу для друга
+Show the program for the friend
+
+Файл, который нужно отправить другу один раз. Дальше его программа обновляется от вашей сама
+The file to send to your friend once. After that their program updates itself from yours
+
+Сейчас
+Now
+
+Здесь появится друг и его игра.
+Your friend and their game will appear here.
+
+Процессор
+Processor
+
+Память
+Memory
+
+Посмотреть экран друга
+Watch the friend's screen
+
+Откроется отдельным окном. Друг увидит на экране с играми, что вы смотрите
+Opens in a window of its own. Your friend sees on their taskbar that you are watching
+
+Пауза
+Pause
+
+Продолжить
+Resume
+
+Останавливает его игру мгновенно и освобождает ваш ПК. Из сетевой игры его при этом выбросит
+Stops their game at once and frees your PC. An online game will drop them
+
+Закрыть игру
+Close the game
+
+Отключить
+Disconnect
+
+Пароль сменится, и сам он вернуться не сможет
+The password changes, and they cannot come back by themselves
+
+Связь
+Connection
+
+Искать короткую дорогу к другу
+Look for a short way to the friend
+
+Напрямую, без крюка через Radmin. Вы с другом узнаете адреса интернета друг друга.
+Directly, without a detour through Radmin. You and your friend learn each other's internet address.
+
+Геймпад друга
+The friend's gamepad
+
+Нужен драйвер ViGEmBus. Автор больше не обновляет его, поэтому ставьте, только если геймпад действительно нужен.
+Needs the ViGEmBus driver. Its author no longer updates it, so install it only if you really need the gamepad.
+
+Страница драйвера
+The driver's page
+
+Этот ПК подключён по Wi-Fi, поэтому у друга возможны рывки. Кабель до роутера их уберёт.
+This PC is on Wi-Fi, so your friend may see stutters. A cable to the router removes them.
+
+Игры для друга
+Games for the friend
+
+Он увидит только их. Остальное на вашем ПК для него закрыто.
+They see only these. Everything else on your PC is closed to them.
+
+Пока пусто. Добавьте хотя бы одну игру, и место можно будет открыть.
+Nothing yet. Add at least one game, and the seat can be opened.
+
+Чтобы играть в одну игру вместе, сделайте другу свою копию, запустите вашу и создайте сетевую игру. Друг подключается к адресу 127.0.0.1.
+To play the same game together, make a copy for your friend, start yours and host a network game. Your friend joins the address 127.0.0.1.
+
+Добавить игру
+Add a game
+
+Добавить Steam
+Add Steam
+
+Создаст для друга отдельный Steam. В ваш аккаунт он не попадёт
+Makes a separate Steam for your friend. They cannot get into your account
+
+Чтобы он не мешал вам
+So that they do not disturb you
+
+Сколько процессора может занять его игра
+How much of the processor their game may take
+
+На видеокарте моя игра важнее
+My game goes first on the graphics card
+
+Не рисовать лишних кадров в его играх
+Do not draw needless frames in their games
+
+Его игра рисует столько кадров, сколько он видит, и не нагружает вашу видеокарту зря. Если вы сами запустите ту же игру из той же папки, ограничение подействует и на вас, пока место открыто
+Their game draws as many frames as they can see and does not load your graphics card for nothing. If you start the same game from the same folder yourself, the limit applies to you, too, while the seat is open
+
+Картинка у друга
+The friend's picture
+
+Это самое большее. Если интернет у друга слабее, программа сама уменьшит картинку.
+This is the most they get. If their internet is slower, the program makes the picture smaller by itself.
+
+Картинку можно менять, когда место закрыто.
+The picture can be changed while the seat is closed.
+
+Отключить друга?
+Disconnect your friend?
+
+Его игра останется открытой, а пароль сменится. Чтобы вернуться, ему понадобится новый.
+Their game stays open and the password changes. To come back they need the new one.
+
+Отмена
+Cancel
+
+Сменить пароль?
+Change the password?
+
+Друг сейчас подключён и будет отключён.
+Your friend is connected now and will be disconnected.
+
+Сменить
+Change
+
+Прервать копирование?
+Stop copying?
+
+Начатая копия будет удалена.
+The unfinished copy will be deleted.
+
+Прервать
+Stop
+
+Окно не открылось
+The window did not open
+
+Если файла нет, запустите установку ещё раз.
+If the file is missing, run the setup again.
+
+Понятно
+OK
+
+Скопировано
+Copied
+
+Буфер занят
+Clipboard is busy
+
+Настройки не читаются: {0}
+Cannot read the settings: {0}
+
+Весь
+All
+
+{0} к/с
+{0} fps
+
+{0} Мбит/с
+{0} Mbit/s
+
+{0} ГБ
+{0} GB
+
+Без ограничения: тяжёлая игра друга может замедлить вашу.
+No limit: a heavy game of your friend's can slow yours down.
+
+Другу {0} из {1} потоков, остальные всегда ваши.
+{0} of {1} threads for your friend, the others are always yours.
+
+Убрать
+Remove
+
+Убрать {0}
+Remove {0}
+
+Своя копия
+Own copy
+
+Перенести в копию друга то, что изменилось в вашей игре после обновления. Можно, когда место закрыто
+Brings what an update has changed in your game over to the friend's copy. Possible while the seat is closed
+
+Друг получит отдельную копию игры, и вы сможете играть в неё одновременно
+Your friend gets a separate copy of the game, and you can both play it at the same time
+
+Своя копия, {0}
+Own copy, {0}
+
+Может менять файлы в {0}
+May change files in {0}
+
+Только чтение, {0}
+Read only, {0}
+
+Друг сейчас играет в {0}. Пусть сначала закроет её.
+Your friend is playing {0} right now. They have to close it first.
+
+Не хватает места. Нужно {0} на одном диске, вместе с запасом.
+Not enough space. {0} are needed on one disk, with some to spare.
+
+Отдельная копия «{0}»?
+A separate copy of "{0}"?
+
+У друга будет своя игра, со своими настройками и сохранениями, а ваша останется нетронутой. Вы сможете запустить её одновременно с ним и играть вместе.
+Your friend gets a game of their own, with their own settings and saves, and yours stays untouched. You can run it at the same time and play together.
+
+Копия займёт {0}: {1}
+The copy takes {0}: {1}
+
+В этой папке друг сможет менять что угодно.
+Your friend can change anything in this folder.
+
+Сделать копию
+Make a copy
+
+Копирую
+Copying
+
+Копирую: {0}%
+Copying: {0}%
+
+Обновляю
+Updating
+
+Обновляю: {0}%
+Updating: {0}%
+
+Копия не получилась. {0}
+The copy did not work out. {0}
+
+Игру убрали из списка.
+The game was removed from the list.
+
+Копия «{0}» обновлена
+The copy of "{0}" is up to date
+
+Копия не обновилась
+The copy was not updated
+
+В вашей игре ничего не изменилось.
+Nothing has changed in your game.
+
+Перенесено файлов: {0}. Настройки и сохранения друга остались.
+Files brought over: {0}. Your friend's settings and saves are still there.
+
+Убрать «{0}»?
+Remove "{0}"?
+
+Копию друга можно удалить с диска. Вместе с ней пропадут его сохранения, если игра хранит их в своей папке.
+The friend's copy can be deleted from the disk. Their saves go with it if the game keeps them in its folder.
+
+Удалить копию
+Delete the copy
+
+Оставить на диске
+Keep it on the disk
+
+Место сейчас открыто, поэтому копия останется на диске:
+The seat is open now, so the copy stays on the disk:
+
+Чтобы удалить и её, сначала закройте место.
+To delete it as well, close the seat first.
+
+Убрать из списка
+Remove from the list
+
+Копия удалилась не вся. {0}
+Not all of the copy could be deleted. {0}
+
+Не сохранилось: {0}
+Not saved: {0}
+
+Файл, который запускает игру
+The file that starts the game
+
+Программы|*.exe
+Programs|*.exe
+
+Добавить «{0}»?
+Add "{0}"?
+
+Друг сможет читать, но не менять эту папку:
+Your friend can read this folder, but not change it:
+
+В ней должна быть вся игра и ничего лишнего. Если игра хранит там ваш вход или сохранения, друг их увидит.
+It must hold the whole game and nothing else. If the game keeps your sign-in or saves there, your friend can see them.
+
+Это игра из вашего Steam. Большинство таких игр спросят Steam друга, есть ли она у него. Если есть, надёжнее поставить её там: «Добавить Steam».
+This game is from your Steam. Most of these ask your friend's Steam whether they own it. If they do, it is safer to install it there: "Add Steam".
+
+Добавить
+Add
+
+Другая папка
+Another folder
+
+Папка всей игры
+The folder of the whole game
+
+Так добавить нельзя
+This cannot be added
+
+Игра с таким названием уже есть.
+There already is a game with this name.
+
+Steam для друга уже добавлен.
+The Steam for your friend is already there.
+
+Отдельный Steam для друга
+A separate Steam for your friend
+
+В вашем Steam друг мог бы попасть в ваш аккаунт, поэтому у него будет свой, в новой папке FriendSteam. Он войдёт под своим именем и сможет ставить и запускать внутри этой папки что угодно.
+In your Steam your friend could get into your account, so they get their own, in a new folder FriendSteam. They sign in with their own name and can install and run anything inside this folder.
+
+Выберите диск, где есть место для его игр.
+Choose a disk with room for their games.
+
+Выбрать место
+Choose a place
+
+Где ваш steam.exe?
+Where is your steam.exe?
+
+Где создать папку FriendSteam?
+Where should the folder FriendSteam go?
+
+ID появится, когда служба ответит.
+The ID appears when the service answers.
+
+Копировать
+Copy
+
+Копировать ID, {0}
+Copy the ID, {0}
+
+Подключён с адреса {0}
+Connected from {0}
+
+{0}: задержка {1} мс, потери {2}%
+{0}: delay {1} ms, {2}% lost
+
+{0}: задержка {1} мс, потери {2}%, картинка {3} Мбит/с
+{0}: delay {1} ms, {2}% lost, picture {3} Mbit/s
+
+Нет связи со службой
+No connection to the service
+
+Не получилось открыть
+Could not open
+
+Открываю
+Opening
+
+Закрываю
+Closing
+
+Закрыто
+Closed
+
+Игра друга на паузе
+The friend's game is paused
+
+Друг здесь
+Your friend is here
+
+Открыто, жду друга
+Open, waiting for your friend
+
+Она запускается вместе с Windows. Если связи нет дольше минуты, перезагрузите ПК.
+It starts together with Windows. If there is no connection for more than a minute, restart the PC.
+
+Возвращаю всё, как было
+Putting everything back as it was
+
+Отправьте ему ID и пароль
+Send them the ID and the password
+
+Добавьте игру, и можно открывать
+Add a game, and you can open
+
+Подключиться сейчас нельзя
+Nobody can connect right now
+
+Попробовать снова
+Try again
+
+Открыть для друга
+Open for a friend
+
+Закрыть
+Close
+
+Выбирает игру
+Choosing a game
+
+Друг отключился, игра ещё открыта
+Your friend has left, the game is still open
+
+{0} ведёт в другую папку
+{0} leads to another folder
+
+{0} уже есть
+{0} already exists
+
+В папке {0} нет игры
+There is no game in {0}
+
+{0} ведёт в другое место, обновлять копию нельзя. Удалите её и сделайте новую
+{0} leads somewhere else, so the copy must not be updated. Delete it and make a new one
+
+{0} не копия
+{0} is not a copy
+
+# The tray icon
+Панель управления
+Control panel
+
+служба не отвечает
+the service does not answer
+
+Друг отключился
+Your friend has left
+
+Друг подключился с адреса {0}
+Your friend has connected from {0}
+
+открыто
+open
+
+открываю
+opening
+
+закрываю
+closing
+
+не получилось
+failed
+
+закрыто
+closed
+
+Закрыть место
+Close the seat
+
+Открыть место
+Open the seat
+
+# The setup
+Откуда будет играть друг?
+Where will your friend play from?
+
+Вы играете за этим ПК, а друг в это же время в своё, и ваших файлов он не увидит.
+You play at this PC, your friend plays something else at the same time and does not see your files.
+
+Со своего компьютера
+From their own computer
+
+По домашней сети или через Radmin VPN, ZeroTier, Tailscale. Вход по ID и паролю.
+Over the home network or through Radmin VPN, ZeroTier, Tailscale. They get in with an ID and a password.
+
+Рядом, за этим же ПК
+Next to you, at this PC
+
+Нужны второй монитор, мышь и клавиатура, подключённые к этому ПК.
+Needs a second monitor, mouse and keyboard connected to this PC.
+
+Установить
+Install
+
+Назад
+Back
+
+Друг играет по сети
+Your friend plays over the network
+
+Игры, ID и пароль будут в панели управления.
+The games, the ID and the password will be in the control panel.
+
+Для друга появится отдельная учётная запись {0}. Ваши файлы и программы для неё закрыты.
+Your friend gets a separate account, {0}. Your files and programs are closed to it.
+
+Недостающая программа Sunshine, 38 МБ, скачается с GitHub и будет сверена по контрольной сумме.
+The missing program Sunshine, 38 MB, is downloaded from GitHub and checked against its checksum.
+
+Войти можно только по ID и паролю и только пока вы сами держите место открытым.
+Getting in takes the ID and the password, and works only while you keep the seat open.
+
+Скачиваю Sunshine
+Downloading Sunshine
+
+Устанавливаю
+Installing
+
+Устанавливаю…
+Installing…
+
+Готово
+Done
+
+Сейчас откроется панель управления. Добавьте в ней игру и нажмите «Открыть для друга». Потом панель найдётся в меню «Пуск» под именем Second seat.
+The control panel opens now. Add a game there and press "Open for a friend". Later you find the panel in the Start menu as Second seat.
+
+Удалить Second seat?
+Remove Second seat?
+
+Права на диски вернутся прежними. Учётные записи и файлы второго человека останутся.
+The disks get their old permissions back. The accounts and the files of the second person stay.
+
+Удалить
+Remove
+
+Останавливаю
+Stopping
+
+Удаляю программу
+Removing the program
+
+Second seat удалён
+Second seat was removed
+
+Всё возвращено, как было.
+Everything is back as it was.
+
+Учётная запись {0} уже есть, и создала её другая программа.
+There already is an account {0}, made by another program.
+
+Найти
+Find
+
+Что получит второй человек?
+What does the second person get?
+
+Монитор
+Monitor
+
+Звук
+Sound
+
+Мышь
+Mouse
+
+Клавиатура
+Keyboard
+
+Учётная запись
+Account
+
+Теперь подвигайте мышь второго человека, а не ту, что у вас в руке.
+Now move the second person's mouse, not the one in your hand.
+
+Теперь нажмите любую клавишу на клавиатуре второго человека.
+Now press any key on the second person's keyboard.
+
+нажмите «Найти»
+press "Find"
+
+Второй монитор не найден. Подключите и включите его.
+No second monitor was found. Connect it and switch it on.
+
+Выберите локальную учётную запись или введите новое имя и пароль, она будет создана.
+Choose a local account, or type a new name and a password and it will be created.
+
+Учётной записи {0} ещё нет. Она будет создана с введённым паролем.
+There is no account {0} yet. It will be created with the password you type.
+
+Оставьте пароль пустым, чтобы не менять сохранённый.
+Leave the password empty to keep the saved one.
+
+Введите пароль, с которым входит {0}.
+Type the password {0} signs in with.
+
+жду…
+waiting…
+
+Выберите монитор.
+Choose the monitor.
+
+Выберите, куда выводить звук.
+Choose where the sound goes.
+
+Найдите мышь.
+Find the mouse.
+
+Найдите клавиатуру.
+Find the keyboard.
+
+Выберите учётную запись.
+Choose the account.
+
+Введите пароль. Без пароля Windows такую учётную запись не пустит.
+Type a password. Windows does not let such an account in without one.
+
+Готово. Значок с двумя мониторами возле часов (или под стрелкой ^) открывает и закрывает второе место.
+Done. The icon with two monitors next to the clock (or under the arrow ^) opens and closes the second seat.

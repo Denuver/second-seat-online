@@ -1,0 +1,9 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Панель задач" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True" Height="48" Background="#121820" Foreground="{StaticResource Text}" FontFamily="{StaticResource Face}" UseLayoutRounding="True">
+  <Border BorderBrush="#26313C" BorderThickness="0,1,0,0"><DockPanel LastChildFill="True">
+    <Button x:Name="Desk" Style="{StaticResource Task}" Margin="6,4,2,4" Padding="10,0" ToolTip="Показать рабочий стол" AutomationProperties.Name="Показать рабочий стол"><Image Source="{StaticResource Sign}" Width="36" Height="20"/></Button>
+    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" MinWidth="70"><TextBlock x:Name="Clock" FontSize="13" TextAlignment="Right"/><TextBlock x:Name="Day" FontSize="12" Foreground="{StaticResource Muted}" TextAlignment="Right"/></StackPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,20,0"><Ellipse x:Name="Eye" Width="8" Height="8" Fill="{StaticResource Muted}" Margin="0,2,8,0"/><TextBlock x:Name="Eyes" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="NoWrap" Text="Хозяин ПК может видеть этот экран"/></StackPanel>
+    <Button x:Name="Tongue" DockPanel.Dock="Right" Style="{StaticResource Task}" Padding="10,0" ToolTip="Language / Язык" AutomationProperties.Name="Language"/>
+    <StackPanel x:Name="Open" Orientation="Horizontal" Margin="4,0,0,0"/>
+  </DockPanel></Border>
+</Window>
