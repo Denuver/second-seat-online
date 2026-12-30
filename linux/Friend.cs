@@ -43,7 +43,12 @@ partial class Connect
     // a list of what it is linked with also names things it can do without.
     static string Missing()
     {
-        using (var p = Process.Start(new ProcessStartInfo(Moonlight, "--version") { WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })) { p.OutputDataReceived += (s, e) => { }; p.BeginOutputReadLine(); var all = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(15000)) { p.Kill(true); return ""; } return Regex.Match(all.Result, @"error while loading shared libraries: ([^:\s]+):").Groups[1].Value; }
+        var how = new ProcessStartInfo(Moonlight, "--version") { WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true }; how.Environment["QT_DEBUG_PLUGINS"] = "1"; using (var p = Process.Start(how))
+        {
+            p.OutputDataReceived += (s, e) => { }; p.BeginOutputReadLine(); var all = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(15000)) { p.Kill(true); return ""; }
+            // The second kind: Moonlight itself starts, but its part for the screen does not load.
+            foreach (var form in new[] { @"error while loading shared libraries: ([^:\s]+):", @"libqxcb\.so: \(?([^:\s(]+): cannot open shared object file" }) { var m = Regex.Match(all.Result, form); if (m.Success) return m.Groups[1].Value; } return "";
+        }
     }
 
     public string RoadText { get { return !Mullvad.Here ? null : Chosen == "yes" ? "Игра идёт мимо Mullvad. Изменить" : "Игра идёт через Mullvad. Изменить"; } }

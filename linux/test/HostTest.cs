@@ -87,7 +87,8 @@ static class HostTest
 
     public static int Run(string hostExe, string friendExe)
     {
-        host = Path.GetFullPath(hostExe); friend = Path.GetFullPath(friendExe); root = Path.Combine(Path.GetTempPath(), "seat-host-" + Guid.NewGuid().ToString("N").Substring(0, 6)); box = Path.Combine(root, "docker"); home = Path.Combine(root, "home"); sock = Path.Combine(root, "w.sock"); var moon = Path.Combine(root, "moon"); foreach (var d in new[] { box, home, moon }) Directory.CreateDirectory(d); try { Parts(); Whole(moon); }
+        // On Linux not in /tmp: from there the host gives nothing away.
+        host = Path.GetFullPath(hostExe); friend = Path.GetFullPath(friendExe); root = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "seat-host-" + Guid.NewGuid().ToString("N").Substring(0, 6)); box = Path.Combine(root, "docker"); home = Path.Combine(root, "home"); sock = Path.Combine(root, "w.sock"); var moon = Path.Combine(root, "moon"); foreach (var d in new[] { box, home, moon }) Directory.CreateDirectory(d); try { Parts(); Whole(moon); }
         finally { for (int i = 0; i < 10; i++) try { Directory.Delete(root, true); break; } catch (IOException) { Thread.Sleep(200); } catch (UnauthorizedAccessException) { Thread.Sleep(200); } }
         Console.WriteLine(bad.Count == 0 ? "Host tests passed." : "Host tests FAILED: " + bad.Count); Environment.Exit(bad.Count == 0 ? 0 : 1); return 0;
     }
