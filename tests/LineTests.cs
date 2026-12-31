@@ -10,7 +10,7 @@ using System.Threading;
 class BadNet : IDisposable
 {
     readonly Socket a, b; IPEndPoint left; readonly IPEndPoint right; readonly Random random = new Random(7); readonly List<KeyValuePair<double, Action>> flying = new List<KeyValuePair<double, Action>>(); readonly Stopwatch clock = Stopwatch.StartNew(); public volatile bool Dead; bool over; readonly double[] busy = new double[2];
-    public int Delay, Shake, Kbps; public double Loss; public long Carried; public IPEndPoint Place { get { return new IPEndPoint(IPAddress.Loopback, ((IPEndPoint)a.LocalEndPoint).Port); } }
+    public int Delay, Shake, Kbps, Room = 200; public double Loss; public long Carried; public IPEndPoint Place { get { return new IPEndPoint(IPAddress.Loopback, ((IPEndPoint)a.LocalEndPoint).Port); } }
 
     static Socket Udp() { var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { ReceiveBufferSize = 4 << 20, SendBufferSize = 4 << 20 }; s.IOControl(-1744830452, new byte[4], null); s.Bind(new IPEndPoint(IPAddress.Loopback, 0)); return s; }
 
@@ -28,7 +28,7 @@ class BadNet : IDisposable
             var room = new byte[2048]; while (!over)
             {
                 EndPoint who = new IPEndPoint(IPAddress.Any, 0); int n; try { n = from.ReceiveFrom(room, ref who); } catch (SocketException) { continue; } catch (ObjectDisposedException) { return; } if (way == 0) left = (IPEndPoint)who; if (Dead) continue; var copy = room.Take(n).ToArray();
-                lock (flying) { if (random.NextDouble() < Loss) continue; var now = clock.Elapsed.TotalMilliseconds; if (Kbps > 0) { busy[way] = Math.Max(busy[way], now); if (busy[way] - now > 200) continue; busy[way] += (n + 28) * 8.0 / Kbps; } Carried += n; flying.Add(new KeyValuePair<double, Action>((Kbps > 0 ? busy[way] : now) + Delay + random.NextDouble() * Shake, () => { var t = to(); if (t != null) try { by().SendTo(copy, t); } catch (SocketException) { } catch (ObjectDisposedException) { } })); }
+                lock (flying) { if (random.NextDouble() < Loss) continue; var now = clock.Elapsed.TotalMilliseconds; if (Kbps > 0) { busy[way] = Math.Max(busy[way], now); if (busy[way] - now > Room) continue; busy[way] += (n + 28) * 8.0 / Kbps; } Carried += n; flying.Add(new KeyValuePair<double, Action>((Kbps > 0 ? busy[way] : now) + Delay + random.NextDouble() * Shake, () => { var t = to(); if (t != null) try { by().SendTo(copy, t); } catch (SocketException) { } catch (ObjectDisposedException) { } })); }
             }
         }) { IsBackground = true, Priority = ThreadPriority.Highest }.Start();
     }
@@ -93,6 +93,19 @@ static class LineTests
         foreach (var net in new[] { new { kbps = 5000, delay = 60, loss = 0.0, least = 3000, most = 6500 }, new { kbps = 14000, delay = 45, loss = 0.01, least = 9000, most = 16500 }, new { kbps = 14000, delay = 45, loss = 0.06, least = 9000, most = 20000 }, new { kbps = 0, delay = 20, loss = 0.0, least = 35000, most = 60000 } })
             using (var p = new Pair(48500)) using (var n = new BadNet(p.Place, net.delay, 3, net.loss, net.kbps)) { p.Guest.Add("the only one", null, n.Place); Is(p.Guest.Choose(1200), "found"); var clock = Stopwatch.StartNew(); int through = p.Guest.Measure(30000); foreach (var s in p.Said.Where(x => x.StartsWith("poured"))) Console.WriteLine("    " + s); int rate = Tune.Bitrate(through, 50000), w = 1920, h = 1080, f = 60; Tune.Picture(rate, ref w, ref h, ref f); Is(through >= net.least && through <= net.most, "internet of " + (net.kbps == 0 ? "plenty" : net.kbps + " kbit/s") + ", " + net.loss * 100 + "% lost at any speed: measured " + through + " in " + clock.Elapsed.TotalSeconds.ToString("0.0") + " s, so " + rate + " kbit/s, " + w + "x" + h + ", " + f + " fps"); Is(net.kbps == 0 || rate < net.kbps * 0.9, "and there is room left for bad moments"); }
         int a = 2560, b = 1440, c = 60; Tune.Picture(2000, ref a, ref b, ref c); Is(a == 854 && b == 480 && c == 30, "the worst internet gets 854x480"); a = 1280; b = 720; c = 60; Tune.Picture(50000, ref a, ref b, ref c); Is(a == 1280 && c == 60, "a picture is never made bigger than the owner chose");
+        Is(Tune.Enough(80000, 1080, 60, 100) == 30000 && Tune.Enough(80000, 1080, 60, 2) == 80000 && Tune.Enough(9000, 720, 60, 100) == 9000, "far away no more is sent than anybody can see, in the same home as much as the owner likes"); Is(Tune.Bad(8, 60, 50) == 2 && Tune.Bad(4, 60, 50) == 1 && Tune.Bad(1, 60, 50) == -1 && Tune.Bad(0, 300, 50) == 2, "steady small losses count, too"); Smooth();
+    }
+
+    // A way with room enough for the picture, but with a short queue, as in many routers: a frame thrown at it in one piece does not get through whole.
+    static void Smooth()
+    {
+        var got = new int[2]; var late = new double[2]; const int Frames = 240, Each = 45; for (int round = 0; round < 2; round++) using (var p = new Pair(48600)) using (var n = new BadNet(p.Place, 20, 0, 0, 150000) { Room = 2 })
+            {
+                p.Guest.Add("the only one", null, n.Place); Is(p.Guest.Choose(1200), "found"); p.Host.Picture = round == 0 ? 0 : 24000; p.Moonlight[0].SendTo(new byte[] { 1, 2, 3 }, p.To[0]); EndPoint from = new IPEndPoint(IPAddress.Any, 0); p.Sunshine[0].ReceiveFrom(new byte[99], ref from); var when = new List<double>(); int came = 0; var t = new Thread(() => came = Count(p.Moonlight[0], 7000, when)); t.Start();
+                var clock = Stopwatch.StartNew(); for (int i = 0; i < Frames; i++) { while (clock.Elapsed.TotalMilliseconds < i * 16.6) Thread.Sleep(1); for (int k = 0; k < Each; k++) { var b = new byte[1100]; Buffer.BlockCopy(BitConverter.GetBytes(i * Each + k), 0, b, 0, 4); Buffer.BlockCopy(BitConverter.GetBytes(Stopwatch.GetTimestamp()), 0, b, 4, 8); p.Sunshine[0].SendTo(b, from); } }
+                t.Join(); got[round] = came; when.Sort(); late[round] = when.Count == 0 ? 0 : when[when.Count * 95 / 100];
+            }
+        Console.WriteLine("    of " + Frames * Each + " packets: thrown out at once " + got[0] + ", spread " + got[1] + "; the slow ones came after " + late[0].ToString("0") + " and " + late[1].ToString("0") + " ms"); Is(Frames * Each - got[0] > 150 && Frames * Each - got[1] < (Frames * Each - got[0]) / 5, "spread over a few milliseconds a frame gets through a short queue"); Is(late[1] - late[0] < 12, "and is hardly later for it");
     }
 
     // Remembers in a file what it was told, like the real one does.

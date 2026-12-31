@@ -220,14 +220,24 @@ class Line : IDisposable
             }
     }
 
-    // Everything the game says goes out at once. Input and sound are small, so they are sent again a moment later: a lost packet is not even noticed.
+    // Host: the bitrate of the picture in kbit/s, 0 while it is not known. Sunshine throws out a whole frame at nearly a gigabit, and where a queue on the way is short
+    // the end of it is lost: squares in the picture. So a frame is spread over a third of the time until the next one.
+    public volatile int Picture; const double Spread = 3 * 1.35; // the picture with what is added to repair it
+
+    // Everything the game says goes out at once, except for the picture, see above. Input and sound are small, so they are sent again a moment later: a lost packet is not even noticed.
     void FromGame(int c)
     {
-        using (var s = new Sealer(secret, Mine))
+        double due = 0; using (var s = new Sealer(secret, Mine))
             while (!over)
             {
                 EndPoint from = new IPEndPoint(IPAddress.Any, 0); int n; try { n = inner[c].ReceiveFrom(s.B, Sealer.Head + 1, Sealer.Most - 1, SocketFlags.None, ref from); } catch (SocketException) { if (over) return; continue; }
-                if (host && !from.Equals(game[c]) || !IPAddress.IsLoopback(((IPEndPoint)from).Address)) continue; if (!host) game[c] = from; s.B[Sealer.Head] = (byte)(Data + c); int size = s.Close(Next(), n + 1); if (!Out(s.B, size) || c == Video) continue;
+                if (host && !from.Equals(game[c]) || !IPAddress.IsLoopback(((IPEndPoint)from).Address)) continue; if (!host) game[c] = from; s.B[Sealer.Head] = (byte)(Data + c); int size = s.Close(Next(), n + 1); bool gone = Out(s.B, size);
+                if (c == Video && host && Picture > 0)
+                {
+                    // Two frames waiting mean that the picture is larger than was said: then holding it back would only make it late.
+                    double now = Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency; due = Math.Max(due, now) + (size + 28) * 8 / (Picture * Spread); if (due - now > 1) { if (inner[c].Available > Picture * 4) due = now; else Thread.Sleep(1); }
+                }
+                if (!gone || c == Video) continue;
                 var copy = new byte[size]; Buffer.BlockCopy(s.B, 0, copy, 0, size); lock (again) if (again.Count < 2000) again.Enqueue(new KeyValuePair<long, byte[]>(Stopwatch.GetTimestamp() + Stopwatch.Frequency * 8 / 1000, copy)); more.Set();
             }
     }
@@ -307,7 +317,13 @@ class Line : IDisposable
 static class Tune
 {
     // through: what was measured, kbit/s; most: what the owner allows. Sound, repeats and a third of the way for bad moments have to fit in as well.
-    public static int Bitrate(int through, int most) { return Math.Max(1500, Math.Min(most, (int)(through * 0.62) - 300)); }
+    public static int Bitrate(int through, int most) { return Math.Max(1500, Math.Min(most, (int)(through * 0.58) - 300)); }
+
+    // More than this nobody sees, but far away it is more to lose. In the same home there is room for everything.
+    public static int Enough(int kbps, int height, int fps, int ping) { return ping < 12 ? kbps : Math.Min(kbps, (height > 1080 ? 45000 : height > 720 ? 30000 : 18000) * (fps > 60 ? 3 : 2) / 2); }
+
+    // One second of play: how bad was it? Ten together mean that the picture is too much for the way. A lost packet now and then is repaired and does not count.
+    public static int Bad(int lost, int ping, int usual) { return lost >= 7 || ping > usual * 2 + 80 ? 2 : lost >= 3 ? 1 : -1; }
 
     // A smaller sharp picture looks better than a big one that falls apart, and a steady one plays better than both.
     public static void Picture(int kbps, ref int width, ref int height, ref int fps)

@@ -130,7 +130,7 @@ class Sunshine
     {
         Func<string, string> path = p => p.Replace('\\', '/');
         var lines = new Dictionary<string, object> { { "sunshine_name", "Second seat" }, { "port", c.port }, { "address_family", "ipv4" }, { "upnp", "disabled" }, { "origin_web_ui_allowed", "pc" }, { "lan_encryption_mode", 2 }, { "wan_encryption_mode", 2 },
-            { "capture", "ddx" }, { "packetsize", 1104 }, { "max_bitrate", c.mbps * 1000 }, { "install_steam_audio_drivers", "disabled" }, { "system_tray", "disabled" }, { "notify_pre_releases", "disabled" },
+            { "capture", "ddx" }, { "packetsize", 1104 }, { "fec_percentage", 30 }, { "max_bitrate", c.mbps * 1000 }, { "install_steam_audio_drivers", "disabled" }, { "system_tray", "disabled" }, { "notify_pre_releases", "disabled" },
             { "controller", c.gamepad ? "enabled" : "disabled" }, { "gamepad", "x360" }, { "gamepad_driver", c.gamepad ? "vigembus" : "none" },
             { "nvenc_opengl_vulkan_on_dxgi", "disabled" }, { "nvenc_latency_over_power", "disabled" }, // these two would change the settings of the graphics driver for the owner too
             { "file_apps", path(apps) } };

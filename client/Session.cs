@@ -148,16 +148,16 @@ partial class Connect
         // Goes round again only when the picture turned out to be too much for the internet.
         for (int tries = 0; !over(); tries++)
         {
-            var now = new Welcome { App = h.App, Width = h.Width, Height = h.Height, Fps = h.Fps, Kbps = kbps }; if (road != null) Tune.Picture(kbps, ref now.Width, ref now.Height, ref now.Fps); string how = ""; int usual = 0; Aim(at, h.Port); if (road != null) lock (road.Line.Now) { usual = road.Line.Now.Ping; how = road.Line.Now.Way == "" ? road.Line.Best.Name : road.Line.Now.Way; }
+            var now = new Welcome { App = h.App, Width = h.Width, Height = h.Height, Fps = h.Fps, Kbps = kbps }; int far = 0; if (road != null) lock (road.Line.Now) far = road.Line.Now.Ping; double mid, slow, part; if (road != null && far == 0 && road.Line.Best.Known(out mid, out slow, out part)) far = (int)mid; if (road != null) { Tune.Picture(kbps, ref now.Width, ref now.Height, ref now.Fps); now.Kbps = Tune.Enough(kbps, now.Height, now.Fps, far); Volatile.Write(ref kbps, now.Kbps); } string how = ""; int usual = 0; Aim(at, h.Port); if (road != null) lock (road.Line.Now) { usual = road.Line.Now.Ping; how = road.Line.Now.Way == "" ? road.Line.Best.Name : road.Line.Now.Way; }
             var words = "Игра открыта. Выйти: Ctrl + Alt + Shift + Q" + (road == null ? "" : "\r\n" + char.ToUpper(how.Length > 0 ? how[0] : ' ') + (how.Length > 0 ? how.Substring(1) : "") + ", картинка " + now.Height + "p, " + (kbps / 1000.0).ToString("0.#") + " Мбит/с"); Say(words, false); Note(Stream(where, now)); bool less = false; int bad = 0; long second = 0;
             using (var game = Start(Stream(where, now)))
                 while (!game.WaitForExit(250))
                 {
                     if (over()) { End(game); break; } if (road == null || ++second % 4 != 0) continue; int ping, lost; lock (road.Line.Now) { ping = road.Line.Now.Ping; lost = road.Line.Now.Lost; } if (second < 40) usual = usual == 0 ? ping : Math.Min(usual, Math.Max(1, ping));
                     if (!road.Line.Alive) { Note("the line is dead"); End(game); throw new Refused("Связь пропала. Нажмите «Играть» ещё раз: игра у друга ещё открыта."); }
-                    bad = lost >= 7 || ping > usual * 2 + 80 ? bad + 1 : Math.Max(0, bad - 1); if (bad >= 9 && tries < 3 && kbps > 2000) { Note("too much for the way: lost " + lost + "%, " + ping + " ms, usually " + usual); less = true; End(game); break; }
+                    bad = Math.Max(0, bad + Tune.Bad(lost, ping, usual)); if (bad >= 12 && tries < 3 && kbps > 2000) { Note("too much for the way: lost " + lost + "%, " + ping + " ms, usually " + usual); less = true; End(game); break; }
                 }
-            if (!less) break; Volatile.Write(ref kbps, Math.Max(1800, kbps * 6 / 10)); new Memo { Seal = h.Seal, Way = how, Through = (int)((kbps + 300) / 0.62), Ping = usual, When = DateTime.UtcNow }.Save(Path.Combine(Home, "road.txt")); Say("Интернет просел, уменьшаю картинку", false); Thread.Sleep(700);
+            if (!less) break; Volatile.Write(ref kbps, Math.Max(1800, kbps * 6 / 10)); new Memo { Seal = h.Seal, Way = how, Through = (int)((kbps + 300) / 0.58), Ping = usual, When = DateTime.UtcNow }.Save(Path.Combine(Home, "road.txt")); Say("Интернет просел, уменьшаю картинку", false); Thread.Sleep(700);
         }
         if (Volatile.Read(ref gone) && !stop.IsCancellationRequested) throw new Refused("Хозяин отключил вас или пропала сеть.");
     }

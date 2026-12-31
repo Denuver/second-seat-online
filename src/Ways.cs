@@ -85,7 +85,7 @@ class LineHost
     // "line <where the guest may be>" is answered with a key and our own address; ". <ping> <lost> <kbit/s> <way>" is how the guest is doing.
     public string Answer(IPAddress who, string said)
     {
-        var how = System.Text.RegularExpressions.Regex.Match(said, @"\A\. (\d{1,5}) (\d{1,3}) (\d{1,6}) ([А-Яа-яёЁA-Za-z, ]{1,40})\z"); if (how.Success) { How = new Quality { Ping = int.Parse(how.Groups[1].Value), Lost = int.Parse(how.Groups[2].Value), Kbps = int.Parse(how.Groups[3].Value), Way = how.Groups[4].Value }; return null; } if (!said.StartsWith("line ")) return null;
+        var how = System.Text.RegularExpressions.Regex.Match(said, @"\A\. (\d{1,5}) (\d{1,3}) (\d{1,6}) ([А-Яа-яёЁA-Za-z, ]{1,40})\z"); if (how.Success) { var l = line; if (l != null) l.Picture = int.Parse(how.Groups[3].Value); How = new Quality { Ping = int.Parse(how.Groups[1].Value), Lost = int.Parse(how.Groups[2].Value), Kbps = int.Parse(how.Groups[3].Value), Way = how.Groups[4].Value }; return null; } if (!said.StartsWith("line ")) return null;
         lock (one)
         {
             Cut(); Socket outer = null; try
