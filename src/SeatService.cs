@@ -129,7 +129,7 @@ class Seat
 
     readonly Board board; readonly AutoResetEvent wake = new AutoResetEvent(false); readonly List<Kept> kept = new List<Kept>();
     readonly Queue<string> asked = new Queue<string>(); volatile bool stopping; uint owner, inside; Link link; bool open; DateTime returned, knocked; int knocks;
-    RemoteConfig online; SeatGate gate; SecurityIdentifier friend; string seal, picture; LineHost shortcut; Watch watch; Sunshine sun; Kept stream, eyes; string room, warning = ""; DateTime told; long left; Moat moat; Pads pads; TwoSteams steams; HashSet<string> capped = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string frameless = ""; readonly JavaScriptSerializer json = new JavaScriptSerializer();
+    RemoteConfig online; SeatGate gate; SecurityIdentifier friend; string seal, picture; LineHost shortcut; Watch watch; Sunshine sun; Kept stream, eyes; string room, warning = ""; DateTime told; long left; Moat moat; NoDriver nodriver; Pads pads; TwoSteams steams; HashSet<string> capped = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string frameless = ""; readonly JavaScriptSerializer json = new JavaScriptSerializer();
 
     public Seat(Board board) { this.board = board; }
 
@@ -227,7 +227,7 @@ class Seat
     // The friend plays from another PC: no monitor, keyboard or mouse of ours are touched, and UAC prompts stay protected.
     void OpenOnline(SeatConfig seat)
     {
-        var c = seat.remote; Step("Проверяю защиту"); Wall.Check(); if (!File.Exists(Sunshine.Exe)) throw new Exception("Не хватает Sunshine. Запустите установку ещё раз, она его скачает");
+        var began = System.Diagnostics.Stopwatch.StartNew(); var c = seat.remote; Step("Проверяю защиту"); Wall.Check(); if (!File.Exists(Sunshine.Exe)) throw new Exception("Не хватает Sunshine. Запустите установку ещё раз, она его скачает");
         if (c.Games.Length == 0) throw new Exception("Сначала выделите другу хотя бы одну игру в панели управления"); var no = Fence.Objection(c.Games); if (no != null) throw new Exception(no);
         foreach (var p in new[] { c.door, c.port - 5, c.port, c.port + 1, c.port + 21 }) if (Net.Busy(p)) throw new Exception("Порт " + p + " занят другой программой. Если это ваш собственный Sunshine, закройте его");
         if (Net.Addresses().Count == 0) throw new Exception("Компьютер не подключён к сети"); if (seat.user != RemoteConfig.Guest) throw new Exception("Для игры по сети нужна отдельная учётная запись " + RemoteConfig.Guest + ". Запустите установку ещё раз"); if (seat.size == null || !Regex.IsMatch(seat.size, @"\A[1-9]\d{2,3}x[1-9]\d{2,3}\z")) throw new Exception("Непонятный размер картинки: " + seat.size); if (Session.IsAdministrator(seat.user)) throw new Exception("Учётная запись " + seat.user + " с правами администратора, пускать в неё друга нельзя");
@@ -248,13 +248,13 @@ class Seat
         friend = who; moat = new Moat(who, inside); Step("Включаю показ"); var state = Path.Combine(Files.Data, "guest-" + who.Value);
         if (!Directory.Exists(state)) { var only = new DirectorySecurity(); only.SetAccessRuleProtection(true, false); foreach (var w in new[] { new SecurityIdentifier("S-1-5-18"), new SecurityIdentifier("S-1-5-32-544"), who }) only.AddAccessRule(new FileSystemAccessRule(w, w == who ? FileSystemRights.Modify : FileSystemRights.FullControl, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow)); Directory.CreateDirectory(state, only); }
         room = state;
-        sun = new Sunshine(c, state, who); var login = Session.Start(inside, Sunshine.Exe, sun.Login, true); Until(() => !login.Alive, 30, "Sunshine did not take its settings");
+        nodriver = new NoDriver(who); sun = new Sunshine(c, state, who); var login = Session.Start(inside, Sunshine.Exe, sun.Login, true); Until(() => !login.Alive, 30, "Sunshine did not take its settings");
         stream = new Kept(inside, @"sunshine\sunshine.exe", sun.Arguments, true); kept.Add(stream); Until(() => Net.Busy(c.port) && Net.Busy(c.port + 1), 60, "Sunshine did not start, see sunshine.log");
         // Asked once: later, right after somebody was shown out, Sunshine may be starting again and would not answer.
         picture = seat.size; seal = null; Until(() => { try { seal = sun.Seal(); } catch (IOException) { } catch (System.Net.Sockets.SocketException) { } catch (System.Security.Authentication.AuthenticationException) { } return seal != null; }, 20, "Sunshine did not show its certificate");
         var theirs = Theirs(c); steams = new TwoSteams(who, owner, TwoSteams.Home(Session.User(owner), theirs), theirs, Files.Note, () => { var w = watch; if (w != null) w.Quit("steam.exe"); });
         moat.Reach(owner, Common(c)); online = c; pads = c.gamepad ? new Pads(who, owner, Files.Note) : null; watch = new Watch(inside, c, Files.Note); kept.Add(new Kept(inside, "Seat.exe", "play", false, p => watch.Hold(p.Handle))); Doorway(false);
-        open = true; Interlocked.Exchange(ref left, 0); Files.Note("open online in session " + inside); board.Show(Phase.Open, "для друга, с " + DateTime.Now.ToString("HH:mm"));
+        open = true; Interlocked.Exchange(ref left, 0); Files.Note("open online in session " + inside + " after " + began.ElapsedMilliseconds / 1000 + " s"); board.Show(Phase.Open, "для друга, с " + DateTime.Now.ToString("HH:mm"));
     }
 
     static string[] Theirs(RemoteConfig c) { return c.Games.Where(g => g.writes).Select(g => g.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(); }
@@ -387,7 +387,7 @@ class Seat
 
     void Close(string why)
     {
-        board.Show(Phase.Closing, ""); open = false; if (gate != null) { gate.Dispose(); gate = null; } if (watch != null) { watch.Dispose(); watch = null; } if (shortcut != null) { shortcut.Cut(); shortcut = null; } if (moat != null) { moat.Dispose(); moat = null; } if (steams != null) { steams.Dispose(); steams = null; } online = null; pads = null; sun = null; stream = null; Interlocked.Exchange(ref left, 0);
+        board.Show(Phase.Closing, ""); open = false; if (gate != null) { gate.Dispose(); gate = null; } if (watch != null) { watch.Dispose(); watch = null; } if (shortcut != null) { shortcut.Cut(); shortcut = null; } if (moat != null) { moat.Dispose(); moat = null; } if (nodriver != null) { nodriver.Dispose(); nodriver = null; } if (steams != null) { steams.Dispose(); steams = null; } online = null; pads = null; sun = null; stream = null; Interlocked.Exchange(ref left, 0);
         Blind(); foreach (var k in kept) k.Kill(); kept.Clear();
         if (link != null) { link.Close(); link = null; }
         Uncap(); Restore(); Files.Note("closed" + (why == "" ? "" : ": " + why)); board.Show(Phase.Closed, why);

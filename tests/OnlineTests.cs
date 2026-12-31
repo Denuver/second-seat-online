@@ -120,6 +120,13 @@ static class OnlineTests
 
     static void Settings()
     {
+        // The answer that spares Sunshine eight seconds: the pipe is there again at once after each question, for the friend, and gone afterwards.
+        var channel = "seat-test-" + Guid.NewGuid().ToString("N"); var nobody = new SecurityIdentifier("S-1-5-21-1-2-3-1002"); using (var none = new NoDriver(nobody, channel))
+        {
+            for (int i = 0; i < 5; i++) using (var ask = new System.IO.Pipes.NamedPipeClientStream(".", channel, System.IO.Pipes.PipeDirection.InOut)) { ask.Connect(400); if (i == 0) { var who = ask.GetAccessControl().GetAccessRules(true, false, typeof(SecurityIdentifier)).Cast<System.IO.Pipes.PipeAccessRule>().Select(x => x.IdentityReference).ToList(); Is(who.Count == 2 && who.Contains(nobody) && who.Contains(System.Security.Principal.WindowsIdentity.GetCurrent().User), "only the friend and the service may open the pipe"); } }
+            using (var second = new NoDriver(nobody, channel)) Thread.Sleep(50); Thread.Sleep(100); Is(none.Asked >= 5, "Sunshine gets its answer at once, every time");
+        }
+        bool still = true; try { using (var ask = new System.IO.Pipes.NamedPipeClientStream(".", channel, System.IO.Pipes.PipeDirection.InOut)) ask.Connect(500); } catch (TimeoutException) { still = false; } Is(!still, "and the pipe goes when the seat is closed");
         var c = new RemoteConfig(); var text = Sunshine.Text(c, @"C:\ProgramData\Seat\guest", @"C:\ProgramData\Seat\apps.json"); Func<string, bool> has = l => text.Split('\n').Contains(l);
         Is(has("lan_encryption_mode = 2") && has("wan_encryption_mode = 2") && has("origin_web_ui_allowed = pc") && has("upnp = disabled") && has("controller = disabled") && has("file_state = C:/ProgramData/Seat/guest/state.json"), "the stream is always encrypted, its settings page is for this PC only");
         Is(Net.Without(new[] { "192.168.0.0/16" }, IPAddress.Parse("192.168.1.5")) == "192.168.0.0-192.168.1.4,192.168.1.6-192.168.255.255" && Net.Without(new[] { "10.0.0.0/8" }, null) == "10.0.0.0-10.255.255.255" && Net.Without(new[] { "10.0.0.0/8" }, IPAddress.Parse("10.0.0.0")) == "10.0.0.1-10.255.255.255", "the home network without one address");

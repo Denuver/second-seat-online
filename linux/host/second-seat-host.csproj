@@ -2,7 +2,7 @@
      the friend's desktop comes from Wolf, github.com/games-on-whales/wolf, which runs in Docker. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-host</AssemblyName><Version>0.9.2</Version><Product>Second seat</Product><Company>second-seat contributors</Company>
+    <TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-host</AssemblyName><Version>0.9.3</Version><Product>Second seat</Product><Company>second-seat contributors</Company>
     <Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultItems>false</EnableDefaultItems><InvariantGlobalization>true</InvariantGlobalization><PredefinedCulturesOnly>false</PredefinedCulturesOnly><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);SYSLIB0057;CS0649</NoWarn><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>

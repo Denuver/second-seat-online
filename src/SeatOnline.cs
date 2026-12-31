@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.AccessControl;
+using System.IO.Pipes;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -87,6 +89,32 @@ static class Wall
         dynamic all = Policy().Rules; var ours = new List<string>(); foreach (dynamic r in all) if ((string)r.Grouping == Group) ours.Add((string)r.Name);
         foreach (var name in ours) all.Remove(name);
     }
+}
+
+// Before anything else Sunshine asks the service of a gamepad driver that we do not use, and under the friend's account it cannot see that there is no such service: it
+// waits eight seconds for the pipe to appear. So the pipe is there while the seat is open. Sunshine looks who has made it, sees that it is not that service and goes on.
+sealed class NoDriver : IDisposable
+{
+    readonly string name; readonly PipeSecurity rights = new PipeSecurity(); NamedPipeServerStream now; bool over; public int Asked;
+
+    public NoDriver(SecurityIdentifier who, string name = "libvirtualhid-broker")
+    {
+        this.name = name; rights.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User, PipeAccessRights.FullControl, AccessControlType.Allow)); if (!who.Equals(WindowsIdentity.GetCurrent().User)) rights.AddAccessRule(new PipeAccessRule(who, PipeAccessRights.ReadWrite, AccessControlType.Allow)); Next();
+    }
+
+    // Somebody else has this pipe: then the driver is really there and answers for itself.
+    void Next()
+    {
+        lock (rights) for (now = null; !over; )
+            {
+                NamedPipeServerStream p; try { p = new NamedPipeServerStream(name, PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Message, PipeOptions.Asynchronous, 0, 0, rights); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; }
+                try { p.BeginWaitForConnection(Come, p); now = p; return; } catch (IOException) { p.Dispose(); Interlocked.Increment(ref Asked); } // came and went before we could look
+            }
+    }
+
+    // Nothing is read and nothing is said.
+    void Come(IAsyncResult r) { var p = (NamedPipeServerStream)r.AsyncState; try { p.EndWaitForConnection(r); Interlocked.Increment(ref Asked); } catch (IOException) { } catch (ObjectDisposedException) { return; } catch (OperationCanceledException) { return; } Next(); Thread.Sleep(300); p.Dispose(); }
+    public void Dispose() { lock (rights) { over = true; if (now != null) now.Dispose(); now = null; } }
 }
 
 // Sunshine captures the screen and the sound inside the friend's session and sends them out encrypted.

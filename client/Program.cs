@@ -6,7 +6,7 @@ using System.Windows;
 
 [assembly: AssemblyTitle("Second seat: for the friend")]
 [assembly: AssemblyProduct("Second seat")]
-[assembly: AssemblyVersion("0.9.2.0")]
+[assembly: AssemblyVersion("0.9.3.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
