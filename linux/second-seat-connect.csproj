@@ -2,7 +2,7 @@
      dotnet publish linux -c Release -r linux-x64 -o out      one file that needs nothing but Moonlight, which it fetches by itself -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-connect</AssemblyName><Version>0.9.4</Version><Product>Second seat</Product><Company>second-seat contributors</Company>
+    <TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>second-seat-connect</AssemblyName><Version>0.9.5</Version><Product>Second seat</Product><Company>second-seat contributors</Company>
     <Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultItems>false</EnableDefaultItems><InvariantGlobalization>true</InvariantGlobalization><PredefinedCulturesOnly>false</PredefinedCulturesOnly><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- HttpWebRequest is shared with Windows, where nothing newer comes with the system -->
     <NoWarn>$(NoWarn);SYSLIB0014;CS0649</NoWarn><TreatWarningsAsErrors>true</TreatWarningsAsErrors>

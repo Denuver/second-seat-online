@@ -156,10 +156,15 @@ static class Fence
         if (doubt.Count > 0) Files.Note("could not be closed, will be tried in the friend's name: " + doubt.Count + ", for example " + doubt[0]); return some.Concat(doubt).ToList();
     }
 
+    // Folders that have appeared while the seat is open. Their Steam, for example, makes a library on the Windows disk when it is told to. They are closed like the
+    // others; until now the check found them open and the friend was shown out.
+    public static List<string> Late(IEnumerable<string> known, IEnumerable<string> now) { var had = known.ToList(); return now.Where(f => !had.Any(k => Inside(f, k))).ToList(); }
+
     // The owner has given or taken away a game while the friend is here: only these folders change, the disks were gone through when the seat was opened.
     public static List<string> Change(SecurityIdentifier who, Game[] was, Game[] now)
     {
-        Item.Master(); var old = Lent(was); var fresh = Lent(now); var some = new List<string>(); var doubt = new List<string>(); var none = new Dictionary<string, bool>(); Write(Read().Concat(fresh.Keys));
+        Item.Master(); var old = Lent(was); var fresh = Lent(now); var some = new List<string>(); var doubt = new List<string>(); var none = new Dictionary<string, bool>(); var known = Read(); var late = Late(known, Private()).Where(f => !fresh.Keys.Concat(old.Keys).Any(g => Inside(f, g) || Inside(g, f))).ToList(); Write(known.Concat(late).Concat(fresh.Keys));
+        foreach (var f in late) { Files.Note("new since the seat was opened, closed now: " + f); Try(f, () => { Close(f, who); CloseLoners(f, who, none, some, doubt, (n, of) => { }); }); }
         foreach (var f in old.Keys.Where(f => !fresh.ContainsKey(f) && Directory.Exists(f))) { bool closed = Private().Any(p => Inside(f, p)); Try(f, () => { if (closed) Clear(f, who); else Close(f, who); CloseLoners(f, who, none, some, doubt, (n, of) => { }); }); some.Add(f); }
         foreach (var f in fresh.Where(f => !old.ContainsKey(f.Key) || old[f.Key] != f.Value)) Try(f.Key, () => { Lend(f.Key, who, f.Value); CloseLoners(f.Key, who, fresh, some, doubt, (n, of) => { }); }); return some.Concat(doubt).ToList();
     }

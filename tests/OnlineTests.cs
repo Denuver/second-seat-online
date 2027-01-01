@@ -28,6 +28,7 @@ static class OnlineTests
     // The person who runs the test plays the friend: what is closed to the friend must be closed to them.
     static void Disks()
     {
+        Is(string.Join("|", Fence.Late(new[] { @"D:\", @"C:\Games" }, new[] { @"D:\", @"C:\games", @"C:\SteamLibrary", @"E:\" })) == @"C:\SteamLibrary|E:\", "a folder or a disk that has appeared while the seat is open is found");
         const int Read = 1, Write = 2, Look = 0x100080; Fence.Shut = Item.Everything & ~Look; Fence.Changes = new[] { 2, 4 }; var user = WindowsIdentity.GetCurrent().User; var me = new SecurityIdentifier(user.AccountDomainSid + "-513"); /* a group everybody at this PC is in, but nobody gives rights to */ var root = Item.RealPath(Temp("disk")); Func<string, string> at = f => Path.Combine(root, f); Action<string> file = f => { Directory.CreateDirectory(Path.GetDirectoryName(at(f))); File.WriteAllText(at(f), "x"); };
         foreach (var f in new[] { @"photos\private.txt", @"games\one\bin\game.exe", @"games\one\own\data.pak", @"projects\secret\plan.txt", @"projects\secret\alone.txt", @"image\Windows\System32\config\SYSTEM", @"image\readme.txt", @"other\a.txt", @"steam\steam.exe", "loose.jpg", @"shared\deep\inner.txt", @"games\one\mods\mod.dll", "open.txt" }) file(f);
         // ("ID" only marks an entry as passed down; Windows adds the mark to old folders the first time it passes something on.) Exactly what was found on the disk D: things that carry their own permissions and do not listen to the disk.

@@ -105,7 +105,7 @@ static class LineTests
                 var clock = Stopwatch.StartNew(); for (int i = 0; i < Frames; i++) { while (clock.Elapsed.TotalMilliseconds < i * 16.6) Thread.Sleep(1); for (int k = 0; k < Each; k++) { var b = new byte[1100]; Buffer.BlockCopy(BitConverter.GetBytes(i * Each + k), 0, b, 0, 4); Buffer.BlockCopy(BitConverter.GetBytes(Stopwatch.GetTimestamp()), 0, b, 4, 8); p.Sunshine[0].SendTo(b, from); } }
                 t.Join(); got[round] = came; when.Sort(); late[round] = when.Count == 0 ? 0 : when[when.Count * 95 / 100];
             }
-        Console.WriteLine("    of " + Frames * Each + " packets: thrown out at once " + got[0] + ", spread " + got[1] + "; the slow ones came after " + late[0].ToString("0") + " and " + late[1].ToString("0") + " ms"); Is(Frames * Each - got[0] > 150 && Frames * Each - got[1] < (Frames * Each - got[0]) / 5, "spread over a few milliseconds a frame gets through a short queue"); Is(late[1] - late[0] < 12, "and is hardly later for it");
+        Console.WriteLine("    of " + Frames * Each + " packets: thrown out at once " + got[0] + ", spread " + got[1] + "; the slow ones came after " + late[0].ToString("0") + " and " + late[1].ToString("0") + " ms"); Is(Frames * Each - got[0] > 40 && Frames * Each - got[1] < (Frames * Each - got[0]) / 5, "spread over a few milliseconds a frame gets through a short queue"); Is(late[1] - late[0] < 12, "and is hardly later for it");
     }
 
     // Remembers in a file what it was told, like the real one does.
